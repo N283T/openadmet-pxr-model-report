@@ -119,24 +119,24 @@
     <div class="result-cards">
       <div class="result-card muted">
         <span class="rc-label">Phase 1 final</span>
-        <span class="rc-rank">Rank 8</span>
+        <span class="rc-rank"><small>Rank </small>8</span>
         <span class="rc-metric">MAE 0.4071 · AS1</span>
       </div>
       <div class="result-card muted">
         <span class="rc-label">Interim</span>
-        <span class="rc-rank">Rank 4</span>
+        <span class="rc-rank"><small>Rank </small>4</span>
         <span class="rc-metric">MAE 0.4059 · AS1 + AS2</span>
       </div>
-      <div class="result-card">
+      <div class="result-card is-final">
         <span class="rc-label">Phase 2</span>
-        <span class="rc-rank">Rank 4</span>
+        <span class="rc-rank"><small>Rank </small>4</span>
         <span class="rc-metric">MAE 0.4113 · AS2</span>
       </div>
     </div>
   </section>
 
   <section id="tldr">
-    <h2>0. TL;DR</h2>
+    <h2><span class="num">0</span> TL;DR</h2>
     <ul>
       <li>Finished <strong>4th of 95</strong> (Tier 1) on the OpenADMET PXR Challenge Track 1 (Activity), predicting PXR induction (pEC50) from SMILES alone. MAE was <strong>0.4059</strong> on the interim leaderboard (AS1 + AS2) and <strong>0.4113</strong> on the final Phase 2 set (AS2).</li>
       <li>What decided it was <a href="#strategy"><strong>multi-fidelity transfer learning</strong></a> (after <a href="https://www.nature.com/articles/s41467-024-45566-8">Buterez et al. 2024</a>). The challenge ships a cheap, single-concentration <code>log2fc</code> readout as auxiliary data, measured on 10,875 compounds against only 4,140 pEC50 labels — and <strong>a model's predicted log2fc turned out to be the single strongest feature</strong>.</li>
@@ -146,7 +146,7 @@
   </section>
 
   <section id="data">
-    <h2>1. The challenge</h2>
+    <h2><span class="num">1</span> The challenge</h2>
     <p>
       This is the <strong>Track&nbsp;1 (Activity)</strong> model report for the
       OpenADMET PXR Induction Challenge. For the challenge background, biology,
@@ -181,7 +181,7 @@
   </section>
 
   <section id="results">
-    <h2>2. Results</h2>
+    <h2><span class="num">2</span> Results</h2>
     <p>
       Scores came out at <strong>three</strong> main points. The live leaderboard moved with every submission, so these three are the only standings that hold still afterwards.
     </p>
@@ -225,7 +225,7 @@
     <p class="metrics-key">The full final leaderboard is viewable on the challenge's <a href="https://huggingface.co/spaces/openadmet/pxr-challenge">Hugging Face Space</a> (Leaderboard tab). Organizers' write-ups: <a href="https://openadmet.ghost.io/woah-were-halfway-there/">Phase 1 results</a> and the <a href="https://openadmet.ghost.io/its-the-end-of-the-pxr-challenge-as-we-know-it-and-i-feel-fine/">post-challenge wrap-up</a>.</p>
   </section>
   <section id="strategy">
-    <h2>3. Strategy</h2>
+    <h2><span class="num">3</span> Strategy</h2>
     <p>
       The strategy was built on Buterez et&nbsp;al.'s paper on multi-fidelity transfer learning.
       In hindsight, getting to that paper was one of the biggest reasons the result landed where it did.
@@ -421,7 +421,7 @@
     </p>
   </section>
   <section id="ensemble">
-    <h2>4. The ensemble</h2>
+    <h2><span class="num">4</span> The ensemble</h2>
     <figure class="chart-figure">
       <img class="figure-img" src="assets/img/model-overview.svg" alt="Overview diagram of the nine members" />
       <figcaption>Figure 3: The system as a whole. Members fall into three families by how their features are built, and the readout is TabPFN in every case.</figcaption>
@@ -482,7 +482,7 @@
     </p>
   </section>
   <section id="members">
-    <h2>5. The members</h2>
+    <h2><span class="num">5</span> The members</h2>
     <p>
       This section opens up the three families one at a time, using the aliases. Standalone OOF MAE
       and Caruana weights are in <a href="#ensemble">the table in Section 4</a>.
@@ -734,7 +734,7 @@
     </p>
   </section>
   <section id="calibration">
-    <h2>6. Calibration</h2>
+    <h2><span class="num">6</span> Calibration</h2>
     <p>
       This started as a diagnosis. Spearman, Kendall and R² were all near the top, and
       <strong>only MAE and RAE were bad</strong>.
@@ -789,7 +789,7 @@
   </section>
 
   <section id="gates">
-    <h2>7. Gates</h2>
+    <h2><span class="num">7</span> Gates</h2>
     <p>
       From here on it is <strong>competition craft</strong>, not research. Swap a member, add a gate,
       submit, keep whatever lowered the error. All of it was done watching the public LB.
@@ -833,7 +833,7 @@
     </p>
   </section>
   <section id="phase2">
-    <h2>8. Phase 1 &rarr; Phase 2</h2>
+    <h2><span class="num">8</span> Phase 1 &rarr; Phase 2</h2>
     <p>
       We ended Phase 1 by giving up on chasing the LB and resubmitting the anchor unchanged.
       It looked timid at the time, but the blinded final scoring put us <strong>4th of 95</strong>.
@@ -886,7 +886,7 @@
   </section>
 
   <section id="conclusion">
-    <h2>9. Conclusion</h2>
+    <h2><span class="num">9</span> Conclusion</h2>
     <p>
       On the task of predicting pEC50 from SMILES, we finished <strong>4th of 95 teams</strong>.
       Three things worked technically. The fourth was not chasing any of it further.

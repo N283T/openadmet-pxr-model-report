@@ -110,14 +110,14 @@
       個人・研究室の計算資源ゼロ・自宅ゲーミング PC 1 台のみで 95 チーム中 4 位（Tier&nbsp;1）に入ったモデルの解説です。
     </p>
     <div class="result-cards">
-      <div class="result-card">
+      <div class="result-card is-final">
         <span class="rc-label">最終順位（Phase 2）</span>
-        <span class="rc-rank">4位 / 95</span>
+        <span class="rc-rank">4位<small> / 95</small></span>
         <span class="rc-metric">MAE 0.4113 · Tier 1</span>
       </div>
       <div class="result-card muted">
         <span class="rc-label">中間評価（AS1 + AS2）</span>
-        <span class="rc-rank">4位 / 338</span>
+        <span class="rc-rank">4位<small> / 338</small></span>
         <span class="rc-metric">MAE 0.4059 · R² 0.650</span>
       </div>
       <div class="result-card muted">
@@ -134,7 +134,7 @@
   </section>
 
   <section id="tldr">
-    <h2>0. TL;DR</h2>
+    <h2><span class="num">0</span> TL;DR</h2>
     <ul>
       <li><strong>95 チーム中 4 位（Tier&nbsp;1）</strong> — Phase&nbsp;2 最終 MAE <strong>0.4113</strong>（AS2）、中間評価 MAE <strong>0.4059</strong>（AS1 + AS2）。</li>
       <li><strong>個人・自宅 PC 1 台のみ</strong> — 上位は企業・大学チーム中心の中、研究室の計算資源ゼロ・自宅ゲーミング PC（RTX 5080, 16&nbsp;GB）と公開データのみで到達。</li>
@@ -144,7 +144,7 @@
   </section>
 
   <section id="overview">
-    <h2>1. チャレンジ概要と結果</h2>
+    <h2><span class="num">1</span> チャレンジ概要と結果</h2>
     <p>
       OpenADMET PXR Blind Challenge <strong>Track&nbsp;1（Activity）</strong> は、SMILES のみからヒト PXR の誘導活性 <strong>pEC50</strong> を予測する回帰タスクです（評価指標：<strong>MAE</strong>）。
     </p>
@@ -169,7 +169,7 @@
     </figure>
 
     <div class="phase-block">
-      <h3 style="margin-bottom:14px">Phase 2 最終結果 <span class="badge">AS2 (260 件)</span><span class="badge soft">完全ブラインド</span><span class="phase-rank">順位 <b>4</b> / 95</span></h3>
+      <h3>Phase 2 最終結果 <span class="badge">AS2 (260 件)</span><span class="badge soft">完全ブラインド</span><span class="phase-rank">順位 <b>4</b> / 95</span></h3>
       <div class="stat-strip">
         <div class="stat"><span class="stat-l">MAE</span><span class="stat-v">0.4113</span><span class="stat-r">4 位</span></div>
         <div class="stat"><span class="stat-l">RAE</span><span class="stat-v">0.5703</span><span class="stat-r">4 位</span></div>
@@ -206,7 +206,7 @@
   </section>
 
   <section id="strategy">
-    <h2>2. 主力戦略：MFL × TFM</h2>
+    <h2><span class="num">2</span> 主力戦略：MFL × TFM</h2>
     <p>
       精度を支えた核は、<strong>Multi-Fidelity Learning（MFL）</strong> と <strong>Tabular Foundation Model（TFM / TabPFN）</strong> の組み合わせです。
     </p>
@@ -286,33 +286,33 @@
     <figure class="chart-figure" id="fig-mfl-entry">
       <div class="diagram-card">
         <svg class="mf-svg" viewBox="0 0 268 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LF スクリーンで事前学習したモデルの予測 log2fc を記述子に加え、TabPFN で pEC50 を予測する流れ">
-          <rect x="2" y="2" width="54" height="22" rx="2.5" class="b-lf"/>
+          <rect x="2" y="2" width="54" height="22" class="b-lf"/>
           <text x="29" y="12.2" text-anchor="middle" font-size="8.0" font-weight="700" class="s-teal">LF screen</text>
           <text x="29" y="19.6" text-anchor="middle" font-size="5.8" class="s-muted">log2fc labels</text>
           <line x1="58" y1="13" x2="66" y2="13" class="a-teal"/><path d="M65,9.8 L70,13 L65,16.2 Z" class="h-teal"/>
-          <rect x="71" y="2" width="56" height="22" rx="2.5" class="b-lm"/>
+          <rect x="71" y="2" width="56" height="22" class="b-lm"/>
           <text x="99" y="12.2" text-anchor="middle" font-size="8.0" font-weight="700" class="s-white">LF model</text>
           <text x="99" y="19.6" text-anchor="middle" font-size="5.8" class="s-white-soft">pretrained</text>
           <line x1="99" y1="24" x2="99" y2="44" class="a-teal"/><path d="M95.8,43 L99,48 L102.2,43 Z" class="h-teal"/>
           <text x="106" y="38.5" font-size="6.8" font-weight="700" class="s-teal">predicted log2fc</text>
           <text x="138" y="10.8" font-size="7.0" font-weight="700" class="s-ink">HF 側での fine-tune なし</text>
           <text x="138" y="19.6" font-size="5.8" class="s-muted">予測値・凍結埋め込みを特徴量に追加</text>
-          <rect x="2" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="13" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="24" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="35" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="46" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="57" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="68" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="79" y="50" width="9" height="22" rx="1.2" class="b-desc"/>
-          <rect x="91" y="50" width="16" height="22" rx="1.2" class="b-pred"/>
+          <rect x="2" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="13" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="24" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="35" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="46" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="57" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="68" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="79" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="91" y="50" width="16" height="22" class="b-pred"/>
           <text x="54" y="82" text-anchor="middle" font-size="6.0" class="s-muted">記述子 + 埋め込み</text>
           <line x1="111" y1="61" x2="122" y2="61" class="a-blue"/><path d="M121,57.8 L126,61 L121,64.2 Z" class="s-blue"/>
-          <rect x="128" y="50" width="60" height="22" rx="2.5" class="b-tp"/>
+          <rect x="128" y="50" width="60" height="22" class="b-tp"/>
           <text x="158" y="64.2" text-anchor="middle" font-size="9.0" font-weight="700" class="s-white">TabPFN</text>
           <text x="158" y="82" text-anchor="middle" font-size="6.0" class="s-muted">foundation model</text>
           <line x1="192" y1="61" x2="203" y2="61" class="a-blue"/><path d="M202,57.8 L207,61 L202,64.2 Z" class="s-blue"/>
-          <rect x="209.8" y="50.8" width="55.4" height="20.4" rx="2.5" class="b-hf"/>
+          <rect x="209.8" y="50.8" width="55.4" height="20.4" class="b-hf"/>
           <text x="237.5" y="64.2" text-anchor="middle" font-size="9.0" font-weight="700" class="s-coral">pEC50</text>
           <text x="237.5" y="82" text-anchor="middle" font-size="6.0" class="s-muted">HF target</text>
         </svg>
@@ -431,7 +431,7 @@
   </section>
 
   <section id="model">
-    <h2>3. モデル全体像と Boltz-2 の表現利用</h2>
+    <h2><span class="num">3</span> モデル全体像と Boltz-2 の表現利用</h2>
 
     <h3 id="ensemble">3 系統 × 9 メンバーのアンサンブル</h3>
     <p>
@@ -537,7 +537,7 @@
   </section>
 
   <section id="postprocess">
-    <h2>4. 効いた後処理と、手を止める判断</h2>
+    <h2><span class="num">4</span> 効いた後処理と、手を止める判断</h2>
 
     <h3 id="calibration">効いたこと：構造ベースの線形 Calibration</h3>
     <p>
@@ -664,20 +664,14 @@
   </section>
 
   <section id="conclusion">
-    <h2>5. まとめと振り返り</h2>
-    <div class="feature-grid">
-      <div class="feature-cell hi">
-        <h3>1. MFL × TFM</h3>
-        <p>安価な一次スクリーニング（<code>log2fc</code>）を予測値・凍結埋め込みにして TabPFN で読む構成が精度の核。</p>
-      </div>
-      <div class="feature-cell">
-        <h3>2. Boltz-2 の表現利用</h3>
-        <p>予測構造ではなく trunk のペア表現を使うことで、<code>log2fc</code> なしでも戦える特徴量に。</p>
-      </div>
-      <div class="feature-cell">
-        <h3>3. 個人 × AI エージェント</h3>
-        <p>自宅ゲーミング PC 1 台でも、環境を整えて AI エージェントを回せば企業チームと渡り合える。</p>
-      </div>
+    <h2><span class="num">5</span> まとめと振り返り</h2>
+    <div class="takehome">
+      <span class="takehome__label">TAKE-HOME</span>
+      <ol>
+        <li><span class="num" aria-hidden="true">1</span><h3>MFL × TFM</h3><p>安価な一次スクリーニング（<code>log2fc</code>）を予測値・凍結埋め込みにして TabPFN で読む構成が精度の核。</p></li>
+        <li><span class="num" aria-hidden="true">2</span><h3>Boltz-2 の表現利用</h3><p>予測構造ではなく trunk のペア表現を使うことで、<code>log2fc</code> なしでも戦える特徴量に。</p></li>
+        <li><span class="num" aria-hidden="true">3</span><h3>個人 × AI エージェント</h3><p>自宅ゲーミング PC 1 台でも、環境を整えて AI エージェントを回せば企業チームと渡り合える。</p></li>
+      </ol>
     </div>
 
     <h3>個人＋AI エージェントでの開発の振り返り</h3>

@@ -24,6 +24,9 @@
       blue: css("--color-blue"),
       coral: css("--color-coral"),
       teal: css("--color-teal"),
+      // Text-safe variants: the fills above are too light to read as type.
+      coralInk: css("--warm-ink"),
+      tealInk: css("--cool-ink"),
       font: "Zen Maru Gothic, system-ui, sans-serif",
     };
   }
@@ -55,6 +58,7 @@
     var famClass = { tabular: "fam-tabular", embed: "fam-embed", structural: "fam-structural" };
     var famLabel = { tabular: "tabular core", embed: "frozen embed", structural: "Boltz trunk" };
     getJSON("ensemble_members.json").then(function (d) {
+      var maxWeight = Math.max.apply(null, d.members.map(function (m) { return m.weight; }));
       body.innerHTML = d.members.map(function (m) {
         var strat = m.strategy
           ? '<span class="strat-ref' + (m.strategy === 2 ? " coral" : "") + '">' + m.strategy + "</span>"
@@ -64,7 +68,9 @@
           '<td><span class="' + famClass[m.family] + '">' + famLabel[m.family] + "</span></td>" +
           '<td class="c">' + strat + "</td>" +
           '<td class="num">' + m.oofMae.toFixed(3) + "</td>" +
-          '<td class="num">' + m.weight.toFixed(3) + "</td></tr>";
+          '<td class="num"><span class="wt">' + m.weight.toFixed(3) +
+          '<span class="wt-track"><span class="wt-bar is-' + m.family + '" style="width:' +
+          (100 * m.weight / maxWeight).toFixed(1) + '%"></span></span></span></td></tr>';
       }).join("");
     }).catch(function (e) { console.error(e); });
   }
@@ -108,7 +114,7 @@
       visualMap: { show: false, min: 0, max: 1, dimension: 2, inRange: { color: [p.bg, p.teal] } },
       series: [{
         type: "heatmap", data: data,
-        itemStyle: { borderColor: p.line, borderWidth: 1.5, borderRadius: 6 },
+        itemStyle: { borderColor: p.line, borderWidth: 1.5 },
         label: {
           show: true, fontFamily: p.font, fontWeight: 700, color: p.ink,
           formatter: function (o) { return o.data[3] > 0 ? o.data[3].toLocaleString() : "—"; },
@@ -173,7 +179,7 @@
         data: bands.map(function (b) {
           return {
             value: b.delta,
-            itemStyle: { color: b.delta < 0 ? p.coral : p.muted, borderRadius: 3 },
+            itemStyle: { color: b.delta < 0 ? p.coral : p.muted },
           };
         }),
         // Always past the bar's right edge — at the zero line for the negative
@@ -194,7 +200,7 @@
   function optFeatureCorr(d, p) {
     var feats = d.features, rows = d.rows;
     // The picked columns keep a coral outline; visualMap still owns the fill.
-    var pickStyle = { borderColor: p.coral, borderWidth: 2, borderRadius: 4 };
+    var pickStyle = { borderColor: p.coral, borderWidth: 2 };
     // Two things keep the outline whole: the unpicked cells space themselves with
     // a transparent border rather than a background-coloured one, and the picked
     // cells paint last, since within a series the later item goes on top.
@@ -224,7 +230,7 @@
         axisLabel: {
           color: p.ink, interval: 0, rotate: 45, fontSize: 11, fontFamily: p.font,
           formatter: function (v, i) { return feats[i].pick ? "{pick|" + v + "}" : v; },
-          rich: { pick: { color: p.coral, fontWeight: 800, fontSize: 11, fontFamily: p.font } },
+          rich: { pick: { color: p.coralInk, fontWeight: 800, fontSize: 11, fontFamily: p.font } },
         },
       },
       yAxis: {
@@ -240,7 +246,7 @@
       },
       series: [{
         type: "heatmap", data: data,
-        itemStyle: { borderColor: "transparent", borderWidth: 2, borderRadius: 4 },
+        itemStyle: { borderColor: "transparent", borderWidth: 2 },
         label: {
           show: true, fontFamily: p.font, fontWeight: 700, color: "#2b333a",
           formatter: function (o) { return (o.data.value || o.data)[2].toFixed(2); },
@@ -285,7 +291,7 @@
         Object.assign({ type: "value", name: "OOF MAE", min: mb.min, max: mb.max, position: "left",
           nameTextStyle: { color: p.blue, fontSize: 11 } }, axisStyle(p)),
         Object.assign({ type: "value", name: "Spearman ρ", min: sb.min, max: sb.max, position: "right",
-          splitLine: { show: false }, nameTextStyle: { color: p.teal, fontSize: 11 } }, axisStyle(p)),
+          splitLine: { show: false }, nameTextStyle: { color: p.tealInk, fontSize: 11 } }, axisStyle(p)),
       ],
       series: [
         { name: "OOF MAE", type: "line", yAxisIndex: 0, data: mae, symbolSize: 7,
@@ -297,10 +303,10 @@
           color: p.teal, lineStyle: { color: p.teal, width: 2 },
           markLine: { silent: true, symbol: "none", precision: 4, lineStyle: { color: p.teal, type: "dashed", width: 1.5 },
             data: [{ yAxis: d.fullSpearman }],
-            label: { formatter: "full " + d.fullSpearman, color: p.teal, position: "insideEndBottom", fontSize: 10 } } },
+            label: { formatter: "full " + d.fullSpearman, color: p.tealInk, position: "insideEndBottom", fontSize: 10 } } },
         { name: "OOF MAE", type: "scatter", yAxisIndex: 0, data: [[500, 0.4179]], symbolSize: 14,
           itemStyle: { color: p.coral, borderColor: p.surface, borderWidth: 2 },
-          label: { show: true, formatter: "K=500 (used)", position: "bottom", color: p.coral, fontWeight: "bold", fontSize: 11 } },
+          label: { show: true, formatter: "K=500 (used)", position: "bottom", color: p.coralInk, fontWeight: "bold", fontSize: 11 } },
       ],
     };
   }
@@ -310,7 +316,7 @@
     var fams = d.families;
     var cats = fams.map(function (f) { return f.family; });
     var data = fams.map(function (f) {
-      return { value: f.gainShare, itemStyle: { color: /log2fc/.test(f.family) ? p.coral : p.blue, borderRadius: [0, 4, 4, 0] } };
+      return { value: f.gainShare, itemStyle: { color: /log2fc/.test(f.family) ? p.coral : p.blue } };
     });
     return {
       textStyle: { color: p.ink, fontFamily: p.font },
@@ -365,7 +371,7 @@
         inRange: { color: ["#eaf3ef", "#7fc6b3", "#2f8f79"] } },
       series: [{
         type: "heatmap", data: data,
-        itemStyle: { borderColor: p.bg, borderWidth: 2, borderRadius: 3 },
+        itemStyle: { borderColor: p.bg, borderWidth: 2 },
         label: { show: true, fontFamily: p.font, fontWeight: 600, color: "#243036", fontSize: 9,
           formatter: function (o) { return o.data[2].toFixed(2); } },
         emphasis: { itemStyle: { borderColor: p.coral, borderWidth: 2 } },
@@ -393,7 +399,7 @@
     var cats = m.map(function (x) { return x.short; });
     var data = m.map(function (x) {
       var color = x.anchor ? p.coral : (x.short === "raw" ? p.muted : p.blue);
-      return { value: x.lbMae, itemStyle: { color: color, borderRadius: [4, 4, 0, 0] } };
+      return { value: x.lbMae, itemStyle: { color: color } };
     });
     return {
       textStyle: { color: p.ink, fontFamily: p.font },
@@ -487,7 +493,7 @@
             lineStyle: { color: p.coral, type: "dashed", width: 1.5 },
             label: {
               formatter: "anchor " + anchor.lbMae.toFixed(4), position: "insideStartBottom",
-              color: p.coral, fontSize: 11, fontFamily: p.font,
+              color: p.coralInk, fontSize: 11, fontFamily: p.font,
             },
             data: [{ yAxis: anchor.lbMae }],
           },
@@ -496,7 +502,7 @@
             itemStyle: { color: p.coral, borderColor: p.surface, borderWidth: 2 },
             label: {
               formatter: anchor.id, position: "bottom", distance: 8,
-              color: p.coral, fontSize: 11, fontWeight: 700, fontFamily: p.font,
+              color: p.coralInk, fontSize: 11, fontWeight: 700, fontFamily: p.font,
             },
             data: [{ coord: [rows.indexOf(anchor), anchor.lbMae] }],
           },
@@ -518,7 +524,7 @@
     var kindColor = { phase1: p.blue, phase2: p.coral, best: p.teal };
     var cats = m.map(function (x) { return x.label; });
     var data = m.map(function (x) {
-      return { value: x.as2Mae, itemStyle: { color: kindColor[x.kind] || p.blue, borderRadius: [4, 4, 0, 0] } };
+      return { value: x.as2Mae, itemStyle: { color: kindColor[x.kind] || p.blue } };
     });
     return {
       textStyle: { color: p.ink, fontFamily: p.font },
@@ -570,7 +576,7 @@
         textStyle: { color: p.ink, fontSize: 13, fontWeight: 700, fontFamily: p.font } },
       graphic: [{ type: "text", right: 14, top: 11,
         style: { text: "Pearson r = " + feat.r + "   n = " + feat.n.toLocaleString(),
-          fill: p.coral, font: "bold 12px " + p.font } }],
+          fill: p.coralInk, font: "bold 12px " + p.font } }],
       grid: { left: 52, right: 14, top: 42, bottom: 46 },
       tooltip: { show: false },
       xAxis: Object.assign({ type: "value", scale: true, name: feat.label,
@@ -616,7 +622,7 @@
       return {
         name: name, type: "bar", barGap: "28%", barWidth: "34%", barCategoryGap: "34%",
         data: rows.map(function (r) { return r[key]; }),
-        itemStyle: { color: color, borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: color },
         label: { show: true, position: "right", color: p.muted, fontSize: 10,
           formatter: function (o) { return o.value.toFixed(3); } },
       };
@@ -649,7 +655,7 @@
     var cats = rows.map(function (r) { return r.label; });
     var data = rows.map(function (r) {
       return { value: r.oofMae, itemStyle: {
-        color: r.kept ? p.coral : p.blue, borderRadius: [0, 4, 4, 0], opacity: r.kept ? 1 : 0.5 } };
+        color: r.kept ? p.coral : p.blue, opacity: r.kept ? 1 : 0.5 } };
     });
     return {
       textStyle: { color: p.ink, fontFamily: p.font },
