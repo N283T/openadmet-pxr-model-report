@@ -161,7 +161,7 @@
     <h3>Phase 2 最終結果</h3>
     <p>AS2（260 件）、完全ブラインド。順位は 4 / 95。</p>
     <div class="table-scroll">
-      <table class="metric-table">
+      <table class="metric-table score">
         <thead><tr><th>指標</th><th>MAE</th><th>RAE</th><th>R²</th><th>Spearman ρ</th><th>Kendall τ</th></tr></thead>
         <tbody>
           <tr><th>スコア</th><td>0.4113</td><td>0.5703</td><td>0.6008</td><td>0.8161</td><td>0.6225</td></tr>
@@ -436,9 +436,9 @@
       <figcaption>Figure 5: システム全体像。3 系統で表現を作り、すべて TabPFN で readout。クリックで拡大。</figcaption>
     </figure>
     <dl class="defs">
-      <div><dt>Tabular core（2）</dt><dd>Mordred・CheMeleon・RDKit・Boltz-2 に <code>pred log2fc</code> を足した約 2,103 次元（全列版と上位 500 列版）。</dd></div>
-      <div><dt>Frozen embeds（5）</dt><dd>ChemProp・KERMT・MoLFormer・GatedGCN・AttentiveFP を <code>log2fc</code> で事前学習して凍結。</dd></div>
-      <div><dt>Boltz-2 trunk（2）</dt><dd>Boltz-2 内部表現のプーリング。全メンバー中で<strong>唯一 <code>log2fc</code> を使わない</strong>系統。</dd></div>
+      <div><dt class="fam-tabular">Tabular core（2）</dt><dd>Mordred・CheMeleon・RDKit・Boltz-2 に <code>pred log2fc</code> を足した約 2,103 次元（全列版と上位 500 列版）。</dd></div>
+      <div><dt class="fam-embed">Frozen embeds（5）</dt><dd>ChemProp・KERMT・MoLFormer・GatedGCN・AttentiveFP を <code>log2fc</code> で事前学習して凍結。</dd></div>
+      <div><dt class="fam-structural">Boltz-2 trunk（2）</dt><dd>Boltz-2 内部表現のプーリング。全メンバー中で<strong>唯一 <code>log2fc</code> を使わない</strong>系統。</dd></div>
     </dl>
     <figure class="chart-figure" id="tbl-members">
       <div class="table-scroll">
@@ -647,7 +647,7 @@
 
   <section id="conclusion">
     <h2><span class="num">5</span> まとめと振り返り</h2>
-    <ol>
+    <ol class="band">
       <li><strong>MFL × TFM</strong><br />安価な一次スクリーニング（<code>log2fc</code>）を予測値・凍結埋め込みにして TabPFN で読む構成が精度の核。</li>
       <li><strong>Boltz-2 の表現利用</strong><br />予測構造ではなく trunk のペア表現を使うことで、<code>log2fc</code> なしでも戦える特徴量に。</li>
       <li><strong>個人 × AI エージェント</strong><br />自宅ゲーミング PC 1 台でも、環境を整えて AI エージェントを回せば企業チームと渡り合える。</li>

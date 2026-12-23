@@ -162,7 +162,7 @@
       AS2 (260 compounds), fully blind. Rank 4 of 95.
     </p>
     <div class="table-scroll">
-      <table class="metric-table">
+      <table class="metric-table score">
         <thead><tr><th>Metric</th><th>MAE</th><th>RAE</th><th>R²</th><th>Spearman ρ</th><th>Kendall τ</th></tr></thead>
         <tbody>
           <tr><th>Score</th><td>0.4113</td><td>0.5703</td><td>0.6008</td><td>0.8161</td><td>0.6225</td></tr>
@@ -431,9 +431,9 @@
       <figcaption>Figure 5: The whole system. Three families build the features, and TabPFN reads out all of them. Click to enlarge.</figcaption>
     </figure>
     <dl class="defs">
-      <div><dt>Tabular core (2)</dt><dd>Mordred, CheMeleon, RDKit and Boltz-2 features plus <code>pred log2fc</code>, about 2,103 dimensions. One member uses every column, the other the top 500.</dd></div>
-      <div><dt>Frozen embeds (5)</dt><dd>ChemProp, KERMT, MoLFormer, GatedGCN and AttentiveFP, pretrained on <code>log2fc</code> and frozen.</dd></div>
-      <div><dt>Boltz-2 trunk (2)</dt><dd>Pooled internal representations from Boltz-2. The <strong>only family that uses no <code>log2fc</code></strong>.</dd></div>
+      <div><dt class="fam-tabular">Tabular core (2)</dt><dd>Mordred, CheMeleon, RDKit and Boltz-2 features plus <code>pred log2fc</code>, about 2,103 dimensions. One member uses every column, the other the top 500.</dd></div>
+      <div><dt class="fam-embed">Frozen embeds (5)</dt><dd>ChemProp, KERMT, MoLFormer, GatedGCN and AttentiveFP, pretrained on <code>log2fc</code> and frozen.</dd></div>
+      <div><dt class="fam-structural">Boltz-2 trunk (2)</dt><dd>Pooled internal representations from Boltz-2. The <strong>only family that uses no <code>log2fc</code></strong>.</dd></div>
     </dl>
     <figure class="chart-figure" id="tbl-members">
       <div class="table-scroll">
@@ -636,7 +636,7 @@
 
   <section id="conclusion">
     <h2><span class="num">5</span> Conclusion</h2>
-    <ol>
+    <ol class="band">
       <li><strong>MFL × TFM</strong><br />Turning a cheap primary screen (<code>log2fc</code>) into predicted values and frozen embeddings, then reading them with TabPFN, accounts for most of the accuracy.</li>
       <li><strong>Boltz-2 as a representation</strong><br />The trunk's pair representation, unlike the predicted structure, gives competitive features even without <code>log2fc</code>.</li>
       <li><strong>One person with AI agents</strong><br />With a well-prepared environment for AI agents, one home gaming PC was enough to compete with company teams.</li>

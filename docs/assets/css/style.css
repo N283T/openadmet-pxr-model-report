@@ -75,6 +75,7 @@
   --warm-ink: #b4472f;
   --cool-ink: #36796e;
   --tint: var(--color-peach);
+  --band: #3f5f94;
 
   --font-display: "Outfit", "Klee One", system-ui, sans-serif;
   --font-body: "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -99,6 +100,7 @@
   --warm-ink: #f4b2a1;
   --cool-ink: #8fd4c9;
   --tint: #4b435a;
+  --band: #38558a;
   color-scheme: dark;
 }
 
@@ -108,7 +110,7 @@ html {
   font-size: 18px; scrollbar-gutter: stable;
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body { margin: 0; font-family: var(--font-body); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body { margin: 0; overflow-x: clip; font-family: var(--font-body); line-height: 1.7; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; }
 ::selection { background: var(--color-peach); color: var(--color-ink); }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
@@ -132,7 +134,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; }
    Header
    ============================================================ */
 .site-header {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 40;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -281,12 +283,13 @@ main [id], main#top { scroll-margin-top: calc(var(--header-h) + 38px); }
 main section[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
 
 main section { padding: 16px 0 76px; }
-main section + section { border-top: 3px solid var(--color-blue); }
-main .hero { padding: 60px 0 52px; }
+main section + section { border-top: 6px solid var(--color-blue); }
+main .hero + section { border-top: 0; padding-top: 48px; }
+main .hero { padding: 72px 0 64px; }
 
-h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.12; margin: 0 0 24px; letter-spacing: -0.015em; text-wrap: balance; }
-h2 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 20px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: .55rem; }
-h2 .num { flex: none; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+h1 { font-size: clamp(2.3rem, 6.4vw, 4.2rem); line-height: 1.06; margin: 0 0 24px; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: clamp(1.8rem, 4.4vw, 2.4rem); line-height: 1.25; margin: 0 0 24px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: .55rem; }
+h2 .num { flex: none; color: var(--warm-ink); font-size: 1.7em; line-height: 1; font-variant-numeric: tabular-nums; }
 h3 { font-size: 1.4rem; line-height: 1.4; margin: 48px 0 12px; }
 h2 + h3 { margin-top: 0; }
 
@@ -304,20 +307,53 @@ code { font-family: var(--font-mono); font-size: .92em; }
 .link-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .link-list li { margin: 0; }
 
+/* Full-width colour bands: blue behind the opening, peach behind the closing
+   list. The hero stacks above the section rail, so the rail stays out of sight
+   until the band has scrolled past it. */
+.hero, .band { position: relative; isolation: isolate; }
+.hero { z-index: 30; }
+.hero::before, .band::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  left: calc(50% - 50vw); right: calc(50% - 50vw);
+}
+.hero::before { background: var(--band); }
+.band::before { background: var(--tint); }
+.hero, .hero a, .hero .rc-label, .hero .rc-metric { color: #fff; }
+.hero .rc-rank, .hero .rc-rank small { color: #f7d9cf; }
+
 /* The two standings. */
 .result-cards { display: flex; flex-wrap: wrap; gap: 20px 64px; margin: 0 0 26px; }
 .result-card { display: flex; flex-direction: column; gap: 2px; }
 .rc-label, .rc-metric { font-size: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rc-rank { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; line-height: 1.2; }
-.rc-rank small { font-size: .55em; font-weight: 500; color: var(--muted); }
+.rc-rank { font-family: var(--font-display); font-size: clamp(3.6rem, 10vw, 6rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.rc-rank small { font-size: .4em; letter-spacing: 0; font-weight: 500; color: var(--muted); }
 
 /* Term and description rows. */
 .defs { margin: 26px 0 34px; border-bottom: 1px solid var(--line); }
-.defs > div { display: grid; grid-template-columns: 12rem 1fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.defs > div { display: grid; grid-template-columns: 13rem 1fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
 .defs dt { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; line-height: 1.75; }
 html[lang="ja"] .defs dt { line-height: 1.9; }
 .defs dd { margin: 0; }
 @media (max-width: 640px) { .defs > div { grid-template-columns: 1fr; } }
+
+/* The three member families keep the colours Figure 5 gives them. */
+.defs dt[class^="fam-"]::before {
+  content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .55em; vertical-align: -.12em;
+  background: var(--color-blue);
+}
+.defs dt.fam-tabular::before { background: var(--color-teal); }
+.defs dt.fam-structural::before { background: var(--color-coral); }
+
+/* Closing list: numerals set large on the peach band. */
+.band { list-style: none; margin: 32px 0 48px; padding: 36px 0; counter-reset: band; }
+.band li { counter-increment: band; position: relative; padding-left: 5.2rem; margin: 0 0 28px; }
+.band li:last-child { margin-bottom: 0; }
+.band li::before {
+  content: counter(band); position: absolute; left: 0; top: 0;
+  font-family: var(--font-display); font-size: 4.4rem; font-weight: 700; line-height: 1; color: var(--warm-ink);
+}
+.band strong { font-family: var(--font-display); font-size: 1.35rem; }
+@media (max-width: 640px) { .band li { padding-left: 3.6rem; } .band li::before { font-size: 3.4rem; } }
 
 .note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin: 28px 0; font-size: 1.12rem; line-height: 1.75; }
 html[lang="ja"] .note { line-height: 1.9; }
@@ -349,10 +385,15 @@ html[lang="ja"] .note { line-height: 1.9; }
 .metric-table tr.ref > * { color: var(--muted); }
 .roster-table .no { color: var(--muted); }
 .spec-table .val { white-space: nowrap; font-weight: 700; }
+/* Final score: the figures are the content, so they are set as display type. */
+.metric-table.score td { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
+.metric-table.score tr:last-child td { color: var(--warm-ink); }
 /* Caruana weight: the figure plus a bar on a shared scale. */
 .wt { display: inline-flex; align-items: center; gap: 10px; }
-.wt-track { width: 64px; height: 10px; }
+.wt-track { width: 84px; height: 16px; }
 .wt-bar { display: block; height: 100%; min-width: 1px; background: var(--color-blue); }
+.wt-bar.is-tabular { background: var(--color-teal); }
+.wt-bar.is-structural { background: var(--color-coral); }
 @media (max-width: 560px) {
   .spec-table thead { display: none; }
   .spec-table tbody :is(th, td) { display: block; white-space: normal; padding: 1px 0; }
@@ -426,7 +467,7 @@ figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top
 .hbar-label small { display: block; font-size: .92rem; color: var(--muted); font-weight: 400; }
 .hbar-row.is-hi :is(.hbar-label, .hbar-val) { font-weight: 700; }
 .hbar-row.is-hi .hbar-label small { font-weight: 400; }
-.hbar-track, .div-track { position: relative; height: 20px; }
+.hbar-track, .div-track { position: relative; height: 26px; }
 .hbar-track { border-left: 1px solid var(--muted); }
 .hbar-fill { height: 100%; background: var(--color-blue); }
 .hbar-row.is-hi .hbar-fill { background: var(--color-coral); }
