@@ -35,7 +35,7 @@
     return {
       axisLine: { show: true, onZero: false, lineStyle: { color: p.muted, width: 1.6 } },
       axisTick: { show: true, lineStyle: { color: p.muted, width: 1.6 } },
-      axisLabel: { color: p.muted },
+      axisLabel: { color: p.muted, fontSize: 13 },
       splitLine: { lineStyle: { color: p.line, opacity: 0.5 } },
       nameTextStyle: { color: p.muted },
     };
@@ -60,13 +60,9 @@
     getJSON("ensemble_members.json").then(function (d) {
       var maxWeight = Math.max.apply(null, d.members.map(function (m) { return m.weight; }));
       body.innerHTML = d.members.map(function (m) {
-        var strat = m.strategy
-          ? '<span class="strat-ref' + (m.strategy === 2 ? " coral" : "") + '">' + m.strategy + "</span>"
-          : '<span class="no-strat">—</span>';
         return "<tr><th>" + m.alias + "</th>" +
           "<td>" + m.label + "</td>" +
           '<td><span class="' + famClass[m.family] + '">' + famLabel[m.family] + "</span></td>" +
-          '<td class="c">' + strat + "</td>" +
           '<td class="num">' + m.oofMae.toFixed(3) + "</td>" +
           '<td class="num"><span class="wt">' + m.weight.toFixed(3) +
           '<span class="wt-track"><span class="wt-bar is-' + m.family + '" style="width:' +
@@ -167,13 +163,13 @@
       },
       xAxis: Object.assign({ type: "value", min: -edge, max: edge,
         name: "change in MAE (negative is better)",
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 11 } }, axisStyle(p)),
+        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 13 } }, axisStyle(p)),
       // Not inverse: potency runs up the axis, so the strong compounds — the ones
       // the challenge is about — sit at the top.
       yAxis: Object.assign({ type: "category",
         data: bands.map(function (b) { return b.label; }),
         name: "true pEC50", nameLocation: "middle", nameRotate: 90, nameGap: 42,
-        nameTextStyle: { color: p.muted, fontSize: 11 } }, axisStyle(p)),
+        nameTextStyle: { color: p.muted, fontSize: 13 } }, axisStyle(p)),
       series: [{
         type: "bar", barWidth: "56%",
         data: bands.map(function (b) {
@@ -186,7 +182,7 @@
         // bars, past the tip for the positive ones — in ink rather than the bar's
         // own colour, which made them vanish into the fill.
         label: {
-          show: true, color: p.ink, fontSize: 11, fontFamily: p.font,
+          show: true, color: p.ink, fontSize: 13, fontFamily: p.font,
           position: "right", distance: 8,
           formatter: function (o) {
             return (o.value > 0 ? "+" : "\u2212") + Math.abs(o.value).toFixed(3);
@@ -228,9 +224,9 @@
         type: "category", data: feats.map(function (f) { return f.short; }),
         axisLine: { show: false }, axisTick: { show: false }, splitArea: { show: false },
         axisLabel: {
-          color: p.ink, interval: 0, rotate: 45, fontSize: 11, fontFamily: p.font,
+          color: p.ink, interval: 0, rotate: 45, fontSize: 13, fontFamily: p.font,
           formatter: function (v, i) { return feats[i].pick ? "{pick|" + v + "}" : v; },
-          rich: { pick: { color: p.coralInk, fontWeight: 800, fontSize: 11, fontFamily: p.font } },
+          rich: { pick: { color: p.coralInk, fontWeight: 800, fontSize: 13, fontFamily: p.font } },
         },
       },
       yAxis: {
@@ -286,27 +282,27 @@
         },
       },
       xAxis: Object.assign({ type: "value", name: "top-K features kept", min: 0, max: 1260,
-        nameLocation: "middle", nameGap: 28, nameTextStyle: { color: p.muted, fontSize: 12 } }, axisStyle(p)),
+        nameLocation: "middle", nameGap: 28, nameTextStyle: { color: p.muted, fontSize: 14 } }, axisStyle(p)),
       yAxis: [
         Object.assign({ type: "value", name: "OOF MAE", min: mb.min, max: mb.max, position: "left",
-          nameTextStyle: { color: p.blue, fontSize: 11 } }, axisStyle(p)),
+          nameTextStyle: { color: p.blue, fontSize: 13 } }, axisStyle(p)),
         Object.assign({ type: "value", name: "Spearman ρ", min: sb.min, max: sb.max, position: "right",
-          splitLine: { show: false }, nameTextStyle: { color: p.tealInk, fontSize: 11 } }, axisStyle(p)),
+          splitLine: { show: false }, nameTextStyle: { color: p.tealInk, fontSize: 13 } }, axisStyle(p)),
       ],
       series: [
         { name: "OOF MAE", type: "line", yAxisIndex: 0, data: mae, symbolSize: 7,
           color: p.blue, lineStyle: { color: p.blue, width: 2 },
           markLine: { silent: true, symbol: "none", precision: 4, lineStyle: { color: p.blue, type: "dashed", width: 1.5 },
             data: [{ yAxis: d.fullMae }],
-            label: { formatter: "full " + d.fullMae, color: p.blue, position: "insideStartTop", fontSize: 10 } } },
+            label: { formatter: "full " + d.fullMae, color: p.blue, position: "insideStartTop", fontSize: 13 } } },
         { name: "Spearman ρ", type: "line", yAxisIndex: 1, data: spear, symbolSize: 7,
           color: p.teal, lineStyle: { color: p.teal, width: 2 },
           markLine: { silent: true, symbol: "none", precision: 4, lineStyle: { color: p.teal, type: "dashed", width: 1.5 },
             data: [{ yAxis: d.fullSpearman }],
-            label: { formatter: "full " + d.fullSpearman, color: p.tealInk, position: "insideEndBottom", fontSize: 10 } } },
+            label: { formatter: "full " + d.fullSpearman, color: p.tealInk, position: "insideEndBottom", fontSize: 13 } } },
         { name: "OOF MAE", type: "scatter", yAxisIndex: 0, data: [[500, 0.4179]], symbolSize: 14,
           itemStyle: { color: p.coral, borderColor: p.surface, borderWidth: 2 },
-          label: { show: true, formatter: "K=500 (used)", position: "bottom", color: p.coralInk, fontWeight: "bold", fontSize: 11 } },
+          label: { show: true, formatter: "K=500 (used)", position: "bottom", color: p.coralInk, fontWeight: "bold", fontSize: 13 } },
       ],
     };
   }
@@ -330,12 +326,12 @@
         },
       },
       xAxis: Object.assign({ type: "value", min: 0, max: 0.9, name: "share of LGBM gain",
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 11 },
+        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 13 },
         axisLabel: { formatter: function (v) { return Math.round(v * 100) + "%"; } } }, axisStyle(p)),
       yAxis: Object.assign({ type: "category", inverse: true, data: cats }, axisStyle(p)),
       series: [{
         type: "bar", data: data, barWidth: "62%",
-        label: { show: true, position: "right", color: p.muted, fontSize: 11,
+        label: { show: true, position: "right", color: p.muted, fontSize: 13,
           formatter: function (o) { return Math.round(o.value * 100) + "%"; } },
       }],
     };
@@ -360,19 +356,19 @@
       xAxis: {
         type: "category", data: a, position: "bottom",
         axisLine: { show: false }, axisTick: { show: false }, splitArea: { show: false },
-        axisLabel: { color: p.ink, interval: 0, rotate: 45, fontSize: 10, fontFamily: p.font },
+        axisLabel: { color: p.ink, interval: 0, rotate: 45, fontSize: 13, fontFamily: p.font },
       },
       yAxis: {
         type: "category", data: a, inverse: true,
         axisLine: { show: false }, axisTick: { show: false }, splitArea: { show: false },
-        axisLabel: { color: p.ink, interval: 0, fontSize: 11, fontFamily: p.font },
+        axisLabel: { color: p.ink, interval: 0, fontSize: 13, fontFamily: p.font },
       },
       visualMap: { show: false, min: 0.8, max: 1.0, dimension: 2,
         inRange: { color: ["#eaf3ef", "#7fc6b3", "#2f8f79"] } },
       series: [{
         type: "heatmap", data: data,
         itemStyle: { borderColor: p.bg, borderWidth: 2 },
-        label: { show: true, fontFamily: p.font, fontWeight: 600, color: "#243036", fontSize: 9,
+        label: { show: true, fontFamily: p.font, fontWeight: 600, color: "#243036", fontSize: 12,
           formatter: function (o) { return o.data[2].toFixed(2); } },
         emphasis: { itemStyle: { borderColor: p.coral, borderWidth: 2 } },
       }],
@@ -419,7 +415,7 @@
         nameLocation: "middle", nameRotate: 90, nameGap: 46 }, axisStyle(p)),
       series: [{
         type: "bar", data: data, barWidth: "56%",
-        label: { show: true, position: "top", color: p.muted, fontSize: 11,
+        label: { show: true, position: "top", color: p.muted, fontSize: 13,
           formatter: function (o) { return o.value.toFixed(3); } },
       }],
     };
@@ -459,7 +455,7 @@
       grid: { left: 8, right: 8, top: 44, bottom: 8, containLabel: true },
       legend: {
         data: ["MAE", "Spearman"], top: 0, itemGap: 20,
-        textStyle: { color: p.muted, fontFamily: p.font, fontSize: 11 },
+        textStyle: { color: p.muted, fontFamily: p.font, fontSize: 13 },
       },
       tooltip: {
         trigger: "axis", backgroundColor: p.surface, borderColor: p.line, textStyle: { color: p.ink },
@@ -493,7 +489,7 @@
             lineStyle: { color: p.coral, type: "dashed", width: 1.5 },
             label: {
               formatter: "anchor " + anchor.lbMae.toFixed(4), position: "insideStartBottom",
-              color: p.coralInk, fontSize: 11, fontFamily: p.font,
+              color: p.coralInk, fontSize: 13, fontFamily: p.font,
             },
             data: [{ yAxis: anchor.lbMae }],
           },
@@ -502,7 +498,7 @@
             itemStyle: { color: p.coral, borderColor: p.surface, borderWidth: 2 },
             label: {
               formatter: anchor.id, position: "bottom", distance: 8,
-              color: p.coralInk, fontSize: 11, fontWeight: 700, fontFamily: p.font,
+              color: p.coralInk, fontSize: 13, fontWeight: 700, fontFamily: p.font,
             },
             data: [{ coord: [rows.indexOf(anchor), anchor.lbMae] }],
           },
@@ -544,10 +540,10 @@
         markLine: {
           silent: true, symbol: "none", precision: 4,
           lineStyle: { color: p.ink, type: "dashed", width: 1 },
-          label: { formatter: "1st place " + d.winnerMae.toFixed(4), color: p.muted, fontSize: 10, position: "insideEndTop" },
+          label: { formatter: "1st place " + d.winnerMae.toFixed(4), color: p.muted, fontSize: 13, position: "insideEndTop" },
           data: [{ yAxis: d.winnerMae }],
         },
-        label: { show: true, position: "top", color: p.muted, fontSize: 11,
+        label: { show: true, position: "top", color: p.muted, fontSize: 13,
           formatter: function (o) { return o.value.toFixed(4); } },
       }],
     };
@@ -573,17 +569,17 @@
     return {
       textStyle: { color: p.ink, fontFamily: p.font },
       title: { text: feat.label, left: 14, top: 8,
-        textStyle: { color: p.ink, fontSize: 13, fontWeight: 700, fontFamily: p.font } },
-      graphic: [{ type: "text", right: 14, top: 11,
+        textStyle: { color: p.ink, fontSize: 15, fontWeight: 700, fontFamily: p.font } },
+      graphic: [{ type: "text", left: 19, top: 32,
         style: { text: "Pearson r = " + feat.r + "   n = " + feat.n.toLocaleString(),
-          fill: p.coralInk, font: "bold 12px " + p.font } }],
-      grid: { left: 52, right: 14, top: 42, bottom: 46 },
+          fill: p.muted, font: "14px " + p.font } }],
+      grid: { left: 52, right: 14, top: 64, bottom: 50 },
       tooltip: { show: false },
       xAxis: Object.assign({ type: "value", scale: true, name: feat.label,
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 12 } }, axisStyle(p)),
+        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 14 } }, axisStyle(p)),
       yAxis: Object.assign({ type: "value", scale: true, name: "pEC50",
         nameLocation: "middle", nameRotate: 90, nameGap: 34,
-        nameTextStyle: { color: p.muted, fontSize: 12 } }, axisStyle(p)),
+        nameTextStyle: { color: p.muted, fontSize: 14 } }, axisStyle(p)),
       series: [
         { type: "scatter", data: feat.points, symbolSize: 4,
           itemStyle: { color: p.blue, opacity: 0.32 }, z: 2 },
@@ -623,7 +619,7 @@
         name: name, type: "bar", barGap: "28%", barWidth: "34%", barCategoryGap: "34%",
         data: rows.map(function (r) { return r[key]; }),
         itemStyle: { color: color },
-        label: { show: true, position: "right", color: p.muted, fontSize: 10,
+        label: { show: true, position: "right", color: p.muted, fontSize: 13,
           formatter: function (o) { return o.value.toFixed(3); } },
       };
     }
@@ -643,7 +639,7 @@
         },
       },
       xAxis: Object.assign({ type: "value", name: "MAE", min: 0,
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 11 } }, axisStyle(p)),
+        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 13 } }, axisStyle(p)),
       yAxis: Object.assign({ type: "category", inverse: true, data: cats }, axisStyle(p)),
       series: [bar("test", p.coral, "test MAE (AS1+AS2)"), bar("oof", p.blue, "OOF MAE")],
     };
@@ -670,11 +666,11 @@
         },
       },
       xAxis: Object.assign({ type: "value", name: "OOF MAE", min: 0.45,
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 11 } }, axisStyle(p)),
+        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 13 } }, axisStyle(p)),
       yAxis: Object.assign({ type: "category", inverse: true, data: cats }, axisStyle(p)),
       series: [{
         type: "bar", data: data, barWidth: "58%",
-        label: { show: true, position: "right", color: p.muted, fontSize: 11,
+        label: { show: true, position: "right", color: p.muted, fontSize: 13,
           formatter: function (o) { return o.value.toFixed(3); } },
       }],
     };

@@ -103,34 +103,24 @@
 <main id="top" class="wrap">
 
   <section class="hero">
-    <p class="eyebrow">OpenADMET PXR Blind Challenge · 2026-04-01 → 07-01</p>
     <h1>OpenADMET PXR Challenge Model Report</h1>
     <p class="lede">
       SMILES から PXR 誘導活性（pEC50）を予測するブラインドチャレンジ Track&nbsp;1 で、
       個人・研究室の計算資源ゼロ・自宅ゲーミング PC 1 台のみで 95 チーム中 4 位（Tier&nbsp;1）に入ったモデルの解説です。
     </p>
     <div class="result-cards">
-      <div class="result-card is-final">
+      <div class="result-card">
         <span class="rc-label">最終順位（Phase 2）</span>
         <span class="rc-rank">4位<small> / 95</small></span>
         <span class="rc-metric">MAE 0.4113 · Tier 1</span>
       </div>
-      <div class="result-card muted">
+      <div class="result-card">
         <span class="rc-label">中間評価（AS1 + AS2）</span>
         <span class="rc-rank">4位<small> / 338</small></span>
         <span class="rc-metric">MAE 0.4059 · R² 0.650</span>
       </div>
-      <div class="result-card muted">
-        <span class="rc-label">計算環境</span>
-        <span class="rc-rank">個人 · PC 1台</span>
-        <span class="rc-metric">RTX 5080 (16 GB) · 公開データのみ</span>
-      </div>
     </div>
-    <!-- Japanese page only: the deck is in Japanese, so it has nothing to
-         offer the English reader. -->
-    <p class="hero-links">
-      <a class="btn" href="../slides/">解説スライドはこちら →</a>
-    </p>
+    <p><a href="../slides/">解説スライドはこちら →</a></p>
   </section>
 
   <section id="tldr">
@@ -148,11 +138,11 @@
     <p>
       OpenADMET PXR Blind Challenge <strong>Track&nbsp;1（Activity）</strong> は、SMILES のみからヒト PXR の誘導活性 <strong>pEC50</strong> を予測する回帰タスクです（評価指標：<strong>MAE</strong>）。
     </p>
-    <div class="official-links">
-      <a class="btn ghost" href="https://openadmet.ghost.io/predicting-pxr-induction-we-have-liftoff/">公式アナウンス ↗</a>
-      <a class="btn ghost" href="https://huggingface.co/spaces/openadmet/pxr-challenge">Hugging Face チャレンジページ ↗</a>
-      <a class="btn ghost" href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">公式技術総括（Part I） ↗</a>
-    </div>
+    <ul class="link-list">
+      <li><a href="https://openadmet.ghost.io/predicting-pxr-induction-we-have-liftoff/">公式アナウンス</a></li>
+      <li><a href="https://huggingface.co/spaces/openadmet/pxr-challenge">Hugging Face チャレンジページ</a></li>
+      <li><a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">公式技術総括（Part I）</a></li>
+    </ul>
     <figure class="chart-figure" id="tbl-task">
       <table class="spec-table">
         <thead>
@@ -168,15 +158,16 @@
       <figcaption>Table 1: Track&nbsp;1 のタスク仕様。pEC50 は 4,140 件、単一濃度の補助アッセイは 10,875 件。</figcaption>
     </figure>
 
-    <div class="phase-block">
-      <h3>Phase 2 最終結果 <span class="badge">AS2 (260 件)</span><span class="badge soft">完全ブラインド</span><span class="phase-rank">順位 <b>4</b> / 95</span></h3>
-      <div class="stat-strip">
-        <div class="stat"><span class="stat-l">MAE</span><span class="stat-v">0.4113</span><span class="stat-r">4 位</span></div>
-        <div class="stat"><span class="stat-l">RAE</span><span class="stat-v">0.5703</span><span class="stat-r">4 位</span></div>
-        <div class="stat"><span class="stat-l">R²</span><span class="stat-v">0.6008</span><span class="stat-r">2 位</span></div>
-        <div class="stat"><span class="stat-l">Spearman ρ</span><span class="stat-v">0.8161</span><span class="stat-r">11 位</span></div>
-        <div class="stat"><span class="stat-l">Kendall τ</span><span class="stat-v">0.6225</span><span class="stat-r">17 位</span></div>
-      </div>
+    <h3>Phase 2 最終結果</h3>
+    <p>AS2（260 件）、完全ブラインド。順位は 4 / 95。</p>
+    <div class="table-scroll">
+      <table class="metric-table">
+        <thead><tr><th>指標</th><th>MAE</th><th>RAE</th><th>R²</th><th>Spearman ρ</th><th>Kendall τ</th></tr></thead>
+        <tbody>
+          <tr><th>スコア</th><td>0.4113</td><td>0.5703</td><td>0.6008</td><td>0.8161</td><td>0.6225</td></tr>
+          <tr><th>順位</th><td>4</td><td>4</td><td>2</td><td>11</td><td>17</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <h3 id="standing">上位チームと自分の立ち位置</h3>
@@ -219,7 +210,7 @@
       <div class="table-scroll">
         <table class="roster-table">
           <thead>
-            <tr><th>Dataset</th><th>化合物数</th><th class="c">SMILES</th><th class="c">pEC50</th><th class="c">Emax</th><th class="c">counter assay</th><th class="c aux">log2fc 8.25 µM</th><th class="c aux">log2fc 33 µM</th></tr>
+            <tr><th>Dataset</th><th class="num">化合物数</th><th class="c">SMILES</th><th class="c">pEC50</th><th class="c">Emax</th><th class="c">counter assay</th><th class="c aux">log2fc 8.25 µM</th><th class="c aux">log2fc 33 µM</th></tr>
           </thead>
           <tbody>
             <tr><th>Train</th><td class="num">4,140</td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="part">2,860</span></td><td class="c aux"><span class="part">2,374</span></td><td class="c aux"><span class="part">2,321</span></td></tr>
@@ -349,10 +340,10 @@
     </p>
     <figure class="chart-figure" id="fig-scatter">
       <div class="scatter-grid">
-        <div id="chart-feat-0" class="chart chart-mini" style="height:280px"></div>
-        <div id="chart-feat-1" class="chart chart-mini" style="height:280px"></div>
-        <div id="chart-feat-2" class="chart chart-mini is-pick" style="height:280px"></div>
-        <div id="chart-feat-3" class="chart chart-mini is-pick" style="height:280px"></div>
+        <div id="chart-feat-0" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-1" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-2" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-3" class="chart chart-mini" style="height:310px"></div>
       </div>
       <figcaption>Figure 3: 実測 log2fc（上段）と予測 log2fc（下段）に対する Train pEC50。下段は全 4,140 件をカバーし、相関も r = 0.75 / 0.80。</figcaption>
     </figure>
@@ -426,7 +417,7 @@
           </tbody>
         </table>
       </div>
-      <figcaption>Table 5: Train で学習し、ブラインド解除後の Test（513 化合物）で評価したベースライン比較（<span class="badge post">post-challenge</span>）。</figcaption>
+      <figcaption>Table 5: Train で学習し、ブラインド解除後の Test（513 化合物）で評価したベースライン比較（post-challenge）。</figcaption>
     </figure>
   </section>
 
@@ -442,27 +433,18 @@
       <div class="diagram-card is-light">
         <img class="figure-img" src="../assets/img/model-overview.svg" alt="3 系統・9 メンバーのアンサンブル構成図" />
       </div>
-      <figcaption>Figure 5: システム全体像。3 系統で表現を作り、すべて TabPFN で readout。</figcaption>
+      <figcaption>Figure 5: システム全体像。3 系統で表現を作り、すべて TabPFN で readout。クリックで拡大。</figcaption>
     </figure>
-    <div class="feature-grid">
-      <div class="feature-cell hi">
-        <h3>Tabular core（2）</h3>
-        <p>Mordred・CheMeleon・RDKit・Boltz-2 に <code>pred log2fc</code> を足した約 2,103 次元（全列版と上位 500 列版）。</p>
-      </div>
-      <div class="feature-cell">
-        <h3>Frozen embeds（5）</h3>
-        <p>ChemProp・KERMT・MoLFormer・GatedGCN・AttentiveFP を <code>log2fc</code> で事前学習して凍結。</p>
-      </div>
-      <div class="feature-cell">
-        <h3>Boltz-2 trunk（2）</h3>
-        <p>Boltz-2 内部表現のプーリング。全メンバー中で<strong>唯一 <code>log2fc</code> を使わない</strong>系統。</p>
-      </div>
-    </div>
+    <dl class="defs">
+      <div><dt>Tabular core（2）</dt><dd>Mordred・CheMeleon・RDKit・Boltz-2 に <code>pred log2fc</code> を足した約 2,103 次元（全列版と上位 500 列版）。</dd></div>
+      <div><dt>Frozen embeds（5）</dt><dd>ChemProp・KERMT・MoLFormer・GatedGCN・AttentiveFP を <code>log2fc</code> で事前学習して凍結。</dd></div>
+      <div><dt>Boltz-2 trunk（2）</dt><dd>Boltz-2 内部表現のプーリング。全メンバー中で<strong>唯一 <code>log2fc</code> を使わない</strong>系統。</dd></div>
+    </dl>
     <figure class="chart-figure" id="tbl-members">
       <div class="table-scroll">
         <table class="roster-table">
           <thead>
-            <tr><th>Alias</th><th>Encoder / 特徴量</th><th>系統</th><th class="c">戦略</th><th class="num">OOF MAE</th><th class="num">重み</th></tr>
+            <tr><th>Alias</th><th>Encoder / 特徴量</th><th>系統</th><th class="num">OOF MAE</th><th class="num">重み</th></tr>
           </thead>
           <tbody data-member-rows></tbody>
         </table>
@@ -483,7 +465,7 @@
       <div class="diagram-card is-light">
         <img class="figure-img" src="../assets/img/boltz-pooling.svg" alt="Boltz-2 trunk のプーリング構成図" />
       </div>
-      <figcaption>Figure 6: trunk の <code>s</code>（768 次元）と <code>z</code>（256 次元）を 1,024 次元に集約。拡散ステップ不要で軽量。</figcaption>
+      <figcaption>Figure 6: trunk の <code>s</code>（768 次元）と <code>z</code>（256 次元）を 1,024 次元に集約。拡散ステップ不要で軽量。クリックで拡大。</figcaption>
     </figure>
     <figure class="chart-figure" id="fig-boltz-pool">
       <div class="hbar-card" role="img" aria-label="Boltz-2 trunk のプーリング方法別 OOF MAE">
@@ -551,7 +533,7 @@
           <tbody data-calib-metrics></tbody>
         </table>
       </div>
-      <figcaption>Table 7: Calibration 前後の比較（Test 513 件、<span class="badge post">post-challenge</span>）。Spearman を保ったまま MAE が 0.4209 → 0.4077 へ改善。</figcaption>
+      <figcaption>Table 7: Calibration 前後の比較（Test 513 件、post-challenge）。Spearman を保ったまま MAE が 0.4209 → 0.4077 へ改善。</figcaption>
     </figure>
     <figure class="chart-figure" id="fig-calib">
       <div class="hbar-card" role="img" aria-label="pEC50 帯域別の Calibration による MAE 変化">
@@ -611,7 +593,7 @@
     <figure class="chart-figure" id="fig-phase2">
       <div class="hbar-card" role="img" aria-label="Phase 2 の変更に対する AS2 MAE 比較">
         <div class="hbar-head"><span>モデル候補</span><span>AS2 MAE（小さいほど良い）</span></div>
-        <div class="hbar-rows" style="padding-top:16px">
+        <div class="hbar-rows has-ref">
           <div class="hbar-row is-teal">
             <span class="hbar-label">Phase 1 anchor<small>id60（そのまま提出）</small></span>
             <div class="hbar-track">
@@ -655,7 +637,7 @@
         </div>
         <div class="hbar-foot"><div class="hbar-foot-axis"><span>0.400</span><span>0.4075</span><span>0.415</span></div></div>
       </div>
-      <figcaption>Figure 9: AS2 ラベルでの答え合わせ（<span class="badge post">post-challenge</span>、横軸 0.400〜0.415）。Phase&nbsp;2 で足した変更（0.4123）はいずれも anchor（0.4075）より悪化。</figcaption>
+      <figcaption>Figure 9: AS2 ラベルでの答え合わせ（post-challenge、横軸 0.400〜0.415）。Phase&nbsp;2 で足した変更（0.4123）はいずれも anchor（0.4075）より悪化。</figcaption>
     </figure>
     <p>
       公式総括（<a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Part I</a>）でも、Tier&nbsp;1 の全モデルが同じ activity cliff 化合物で頭打ちになっていたことが示されています。
@@ -665,14 +647,11 @@
 
   <section id="conclusion">
     <h2><span class="num">5</span> まとめと振り返り</h2>
-    <div class="takehome">
-      <span class="takehome__label">TAKE-HOME</span>
-      <ol>
-        <li><span class="num" aria-hidden="true">1</span><h3>MFL × TFM</h3><p>安価な一次スクリーニング（<code>log2fc</code>）を予測値・凍結埋め込みにして TabPFN で読む構成が精度の核。</p></li>
-        <li><span class="num" aria-hidden="true">2</span><h3>Boltz-2 の表現利用</h3><p>予測構造ではなく trunk のペア表現を使うことで、<code>log2fc</code> なしでも戦える特徴量に。</p></li>
-        <li><span class="num" aria-hidden="true">3</span><h3>個人 × AI エージェント</h3><p>自宅ゲーミング PC 1 台でも、環境を整えて AI エージェントを回せば企業チームと渡り合える。</p></li>
-      </ol>
-    </div>
+    <ol>
+      <li><strong>MFL × TFM</strong><br />安価な一次スクリーニング（<code>log2fc</code>）を予測値・凍結埋め込みにして TabPFN で読む構成が精度の核。</li>
+      <li><strong>Boltz-2 の表現利用</strong><br />予測構造ではなく trunk のペア表現を使うことで、<code>log2fc</code> なしでも戦える特徴量に。</li>
+      <li><strong>個人 × AI エージェント</strong><br />自宅ゲーミング PC 1 台でも、環境を整えて AI エージェントを回せば企業チームと渡り合える。</li>
+    </ol>
 
     <h3>個人＋AI エージェントでの開発の振り返り</h3>
     <p>
