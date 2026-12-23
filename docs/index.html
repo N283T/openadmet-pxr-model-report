@@ -16,7 +16,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenADMET PXR Challenge model report" />
   <meta property="og:title" content="OpenADMET PXR Challenge — Track 1 Activity Model Report" />
-  <meta property="og:description" content="How a 4th-of-95 PXR activity model was built: multi-fidelity transfer learning, a TabPFN Caruana ensemble, and an honest look at what worked and what did not." />
+  <meta property="og:description" content="How a 4th-of-95 PXR activity model was built by one person on one home PC: multi-fidelity learning with TabPFN, Boltz-2 trunk representations, and what did and did not work." />
   <meta property="og:url" content="https://n283t.github.io/openadmet-pxr-model-report/" />
   <meta property="og:image" content="https://n283t.github.io/openadmet-pxr-model-report/assets/img/pxr_og.png" />
   <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="OpenADMET PXR Challenge model report" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenADMET PXR Challenge — Track 1 Activity Model Report" />
-  <meta name="twitter:description" content="How a 4th-of-95 PXR activity model was built: multi-fidelity transfer learning, a TabPFN Caruana ensemble, and an honest look at what worked and what did not." />
+  <meta name="twitter:description" content="How a 4th-of-95 PXR activity model was built by one person on one home PC: multi-fidelity learning with TabPFN, Boltz-2 trunk representations, and what did and did not work." />
   <meta name="twitter:image" content="https://n283t.github.io/openadmet-pxr-model-report/assets/img/pxr_og.png" />
   <script>
     /* Set the theme before first paint to avoid a flash of the wrong colors. */
@@ -49,25 +49,21 @@
         <a class="nm-link" href="#top"><span class="nm-num" aria-hidden="true">↑</span><span>Top</span></a>
         <hr class="nm-sep" />
         <a class="nm-link" href="#tldr" data-sn="tldr"><span class="nm-num">0</span><span>TL;DR</span></a>
-        <a class="nm-link" href="#data" data-sn="data"><span class="nm-num">1</span><span>The challenge</span></a>
-        <a class="nm-link" href="#results" data-sn="results"><span class="nm-num">2</span><span>Results</span></a>
-        <a class="nm-link" href="#strategy" data-sn="strategy"><span class="nm-num">3</span><span>Strategy</span></a>
-        <a class="nm-link nm-sub" href="#aux-data" data-sn="aux-data"><span>The auxiliary data</span></a>
-        <a class="nm-link nm-sub" href="#buterez" data-sn="buterez"><span>Finding Buterez et al.</span></a>
+        <a class="nm-link" href="#overview" data-sn="overview"><span class="nm-num">1</span><span>The challenge and results</span></a>
+        <a class="nm-link nm-sub" href="#standing" data-sn="standing"><span>Top teams</span></a>
+        <a class="nm-link" href="#strategy" data-sn="strategy"><span class="nm-num">2</span><span>Strategy: MFL × TFM</span></a>
+        <a class="nm-link nm-sub" href="#mfl" data-sn="mfl"><span>Multi-fidelity learning</span></a>
+        <a class="nm-link nm-sub" href="#tfm" data-sn="tfm"><span>Pairing it with TabPFN</span></a>
         <a class="nm-link nm-sub" href="#pred-log2fc" data-sn="pred-log2fc"><span>Predicted log2fc</span></a>
-        <a class="nm-link nm-sub" href="#log2fc-alone" data-sn="log2fc-alone"><span>pred log2fc alone</span></a>
-        <a class="nm-link" href="#ensemble" data-sn="ensemble"><span class="nm-num">4</span><span>The ensemble</span></a>
-        <a class="nm-link nm-sub" href="#member-independence" data-sn="member-independence"><span>Member independence</span></a>
-        <a class="nm-link" href="#members" data-sn="members"><span class="nm-num">5</span><span>The members</span></a>
-        <a class="nm-link nm-sub" href="#tabular-core" data-sn="tabular-core"><span>5.1 Tabular core</span></a>
-        <a class="nm-link nm-sub" href="#frozen-embed" data-sn="frozen-embed"><span>5.2 Frozen embeddings</span></a>
-        <a class="nm-link nm-sub" href="#boltz-trunk" data-sn="boltz-trunk"><span>5.3 Boltz trunk</span></a>
-        <a class="nm-link" href="#calibration" data-sn="calibration"><span class="nm-num">6</span><span>Calibration</span></a>
-        <a class="nm-link nm-sub" href="#calib-gain" data-sn="calib-gain"><span>What it bought</span></a>
-        <a class="nm-link" href="#gates" data-sn="gates"><span class="nm-num">7</span><span>Gates</span></a>
-        <a class="nm-link" href="#phase2" data-sn="phase2"><span class="nm-num">8</span><span>Phase 1 &rarr; Phase 2</span></a>
-        <a class="nm-link" href="#conclusion" data-sn="conclusion"><span class="nm-num">9</span><span>Conclusion</span></a>
+        <a class="nm-link" href="#model" data-sn="model"><span class="nm-num">3</span><span>The model and Boltz-2</span></a>
+        <a class="nm-link nm-sub" href="#ensemble" data-sn="ensemble"><span>Three families, nine members</span></a>
+        <a class="nm-link nm-sub" href="#boltz-trunk" data-sn="boltz-trunk"><span>Boltz-2 as a representation</span></a>
+        <a class="nm-link" href="#postprocess" data-sn="postprocess"><span class="nm-num">4</span><span>Post-processing</span></a>
+        <a class="nm-link nm-sub" href="#calibration" data-sn="calibration"><span>Linear calibration</span></a>
+        <a class="nm-link nm-sub" href="#phase2" data-sn="phase2"><span>Late tweaks</span></a>
+        <a class="nm-link" href="#conclusion" data-sn="conclusion"><span class="nm-num">5</span><span>Conclusion</span></a>
         <hr class="nm-sep" />
+        <a class="nm-link" href="#references" data-sn="references"><span class="nm-num"></span><span>References</span></a>
         <a class="nm-link" href="#links" data-sn="links"><span class="nm-num"></span><span>Reproducibility and links</span></a>
       </nav>
     </div>
@@ -77,7 +73,7 @@
         <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
       </a>
       <a href="https://huggingface.co/spaces/openadmet/pxr-challenge" target="_blank" rel="noopener" aria-label="Challenge on Hugging Face" title="Challenge on Hugging Face">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg>
       </a>
     </nav>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
@@ -87,169 +83,134 @@
 <nav class="section-nav" aria-label="On this page">
   <a class="sn-link" href="#top"><span class="sn-dot"></span><span>Top</span></a>
   <a class="sn-link" href="#tldr" data-sn="tldr"><span class="sn-dot"></span><span>TL;DR</span></a>
-  <a class="sn-link" href="#data" data-sn="data"><span class="sn-dot"></span><span>Challenge</span></a>
-  <a class="sn-link" href="#results" data-sn="results"><span class="sn-dot"></span><span>Results</span></a>
-  <a class="sn-link" href="#strategy" data-sn="strategy"><span class="sn-dot"></span><span>Strategy</span></a>
-  <a class="sn-link sn-sub" href="#aux-data" data-sn="aux-data" hidden><span class="sn-dot"></span><span>Aux data</span></a>
-  <a class="sn-link sn-sub" href="#buterez" data-sn="buterez" hidden><span class="sn-dot"></span><span>Buterez</span></a>
+  <a class="sn-link" href="#overview" data-sn="overview"><span class="sn-dot"></span><span>Challenge</span></a>
+  <a class="sn-link sn-sub" href="#standing" data-sn="standing" hidden><span class="sn-dot"></span><span>Top teams</span></a>
+  <a class="sn-link" href="#strategy" data-sn="strategy"><span class="sn-dot"></span><span>MFL × TFM</span></a>
+  <a class="sn-link sn-sub" href="#mfl" data-sn="mfl" hidden><span class="sn-dot"></span><span>Multi-Fidelity</span></a>
+  <a class="sn-link sn-sub" href="#tfm" data-sn="tfm" hidden><span class="sn-dot"></span><span>TabPFN</span></a>
   <a class="sn-link sn-sub" href="#pred-log2fc" data-sn="pred-log2fc" hidden><span class="sn-dot"></span><span>pred log2fc</span></a>
-  <a class="sn-link sn-sub" href="#log2fc-alone" data-sn="log2fc-alone" hidden><span class="sn-dot"></span><span>log2fc alone</span></a>
-  <a class="sn-link" href="#ensemble" data-sn="ensemble"><span class="sn-dot"></span><span>Ensemble</span></a>
-  <a class="sn-link sn-sub" href="#member-independence" data-sn="member-independence" hidden><span class="sn-dot"></span><span>Independence</span></a>
-  <a class="sn-link" href="#members" data-sn="members"><span class="sn-dot"></span><span>Members</span></a>
-  <a class="sn-link sn-sub" href="#tabular-core" data-sn="tabular-core" hidden><span class="sn-dot"></span><span>5.1 Tabular</span></a>
-  <a class="sn-link sn-sub" href="#frozen-embed" data-sn="frozen-embed" hidden><span class="sn-dot"></span><span>5.2 Embeds</span></a>
-  <a class="sn-link sn-sub" href="#boltz-trunk" data-sn="boltz-trunk" hidden><span class="sn-dot"></span><span>5.3 Boltz</span></a>
-  <a class="sn-link" href="#calibration" data-sn="calibration"><span class="sn-dot"></span><span>Calibration</span></a>
-  <a class="sn-link sn-sub" href="#calib-gain" data-sn="calib-gain" hidden><span class="sn-dot"></span><span>Gain</span></a>
-  <a class="sn-link" href="#gates" data-sn="gates"><span class="sn-dot"></span><span>Gates</span></a>
-  <a class="sn-link" href="#phase2" data-sn="phase2"><span class="sn-dot"></span><span>Phase 1 &rarr; 2</span></a>
+  <a class="sn-link" href="#model" data-sn="model"><span class="sn-dot"></span><span>Model</span></a>
+  <a class="sn-link sn-sub" href="#ensemble" data-sn="ensemble" hidden><span class="sn-dot"></span><span>Ensemble</span></a>
+  <a class="sn-link sn-sub" href="#boltz-trunk" data-sn="boltz-trunk" hidden><span class="sn-dot"></span><span>Boltz-2</span></a>
+  <a class="sn-link" href="#postprocess" data-sn="postprocess"><span class="sn-dot"></span><span>Post-processing</span></a>
+  <a class="sn-link sn-sub" href="#calibration" data-sn="calibration" hidden><span class="sn-dot"></span><span>Calibration</span></a>
+  <a class="sn-link sn-sub" href="#phase2" data-sn="phase2" hidden><span class="sn-dot"></span><span>Late tweaks</span></a>
   <a class="sn-link" href="#conclusion" data-sn="conclusion"><span class="sn-dot"></span><span>Conclusion</span></a>
+  <a class="sn-link" href="#references" data-sn="references"><span class="sn-dot"></span><span>References</span></a>
   <a class="sn-link" href="#links" data-sn="links"><span class="sn-dot"></span><span>Links</span></a>
 </nav>
 
 <main id="top" class="wrap">
 
   <section class="hero">
-    <p class="eyebrow">OpenADMET PXR Blind Challenge · 2026-04-01 → 07-01</p>
-    <h1>Predicting PXR activation (pEC50) for 513 blinded compounds</h1>
+    <h1>OpenADMET PXR Challenge Model Report</h1>
     <p class="lede">
-      Model report for OpenADMET PXR Challenge Track&nbsp;1 (Activity) — N283T, final rank 4 of 95.
+      How I predicted PXR induction (pEC50) from SMILES in Track&nbsp;1 of this blind challenge, and finished 4th of 95 teams (Tier&nbsp;1) working alone on one home gaming PC with no lab compute.
     </p>
     <div class="result-cards">
-      <div class="result-card muted">
-        <span class="rc-label">Phase 1 final</span>
-        <span class="rc-rank">Rank 8</span>
-        <span class="rc-metric">MAE 0.4071 · AS1</span>
-      </div>
-      <div class="result-card muted">
-        <span class="rc-label">Interim</span>
-        <span class="rc-rank">Rank 4</span>
-        <span class="rc-metric">MAE 0.4059 · AS1 + AS2</span>
+      <div class="result-card">
+        <span class="rc-label">Final (Phase 2)</span>
+        <span class="rc-rank">4th<small> / 95</small></span>
+        <span class="rc-metric">MAE 0.4113 · Tier 1</span>
       </div>
       <div class="result-card">
-        <span class="rc-label">Phase 2</span>
-        <span class="rc-rank">Rank 4</span>
-        <span class="rc-metric">MAE 0.4113 · AS2</span>
+        <span class="rc-label">Interim (AS1 + AS2)</span>
+        <span class="rc-rank">4th<small> / 338</small></span>
+        <span class="rc-metric">MAE 0.4059 · R² 0.650</span>
       </div>
     </div>
+    <p><a href="slides/">Talk slides (in Japanese) →</a></p>
   </section>
 
   <section id="tldr">
-    <h2>0. TL;DR</h2>
+    <h2><span class="num">0</span> TL;DR</h2>
     <ul>
-      <li>Finished <strong>4th of 95</strong> (Tier 1) on the OpenADMET PXR Challenge Track 1 (Activity), predicting PXR induction (pEC50) from SMILES alone. MAE was <strong>0.4059</strong> on the interim leaderboard (AS1 + AS2) and <strong>0.4113</strong> on the final Phase 2 set (AS2).</li>
-      <li>What decided it was <a href="#strategy"><strong>multi-fidelity transfer learning</strong></a> (after <a href="https://www.nature.com/articles/s41467-024-45566-8">Buterez et al. 2024</a>). The challenge ships a cheap, single-concentration <code>log2fc</code> readout as auxiliary data, measured on 10,875 compounds against only 4,140 pEC50 labels — and <strong>a model's predicted log2fc turned out to be the single strongest feature</strong>.</li>
-      <li>Around that signal sits a <a href="#ensemble"><strong>nine-member Caruana ensemble</strong></a>. The members fall into <a href="#members">three families</a> — tabular core, frozen embed, and Boltz trunk — and every one of them uses <strong>TabPFN</strong> as its readout head.</li>
-      <li>Downstream of the ensemble, the only thing that clearly helped was a single affine <a href="#calibration"><strong>calibration</strong></a>. The late Phase 1 tail gates and the whole of <a href="#phase2">Phase 2</a> mostly added noise or made things worse. Knowing when to stop was, in hindsight, one of the better calls.</li>
+      <li><strong>4th of 95 teams (Tier&nbsp;1).</strong> MAE was <strong>0.4113</strong> on the final Phase&nbsp;2 set (AS2) and <strong>0.4059</strong> at the interim evaluation (AS1 + AS2).</li>
+      <li><strong>One person, one home PC.</strong> Most of the top teams were companies or universities. This entry used a gaming PC (RTX 5080, 16&nbsp;GB), public data only, and no lab compute.</li>
+      <li><strong>Main strategy: MFL × TFM.</strong> A single-concentration auxiliary assay (<code>log2fc</code>) goes to <strong>TabPFN</strong> as predicted values and frozen embeddings. OpenADMET adopted the same setup in its official baseline after the challenge.</li>
+      <li><strong>Boltz-2, and when to stop.</strong> Boltz-2 was used for its internal representation (the trunk), not its predicted structures. Linear calibration was the only post-processing that helped; the late tweaks made things worse.</li>
     </ul>
   </section>
 
-  <section id="data">
-    <h2>1. The challenge</h2>
+  <section id="overview">
+    <h2><span class="num">1</span> The challenge and results</h2>
     <p>
-      This is the <strong>Track&nbsp;1 (Activity)</strong> model report for the
-      OpenADMET PXR Induction Challenge. For the challenge background, biology,
-      rules, and timeline, see the official pages:
+      <strong>Track&nbsp;1 (Activity)</strong> of the OpenADMET PXR Blind Challenge is a regression task: predict <strong>pEC50</strong> for induction of human PXR from SMILES alone, scored on <strong>MAE</strong>.
     </p>
-    <div class="official-links">
-      <a class="btn ghost" href="https://openadmet.ghost.io/predicting-pxr-induction-we-have-liftoff/">Official announcement ↗</a>
-      <a class="btn ghost" href="https://huggingface.co/spaces/openadmet/pxr-challenge">Challenge on Hugging Face ↗</a>
-    </div>
-    <p class="note">
-      This report focuses on the modeling approach and results. Exploratory data
-      analysis and a full description of the challenge are out of scope and
-      omitted here.
-    </p>
-    <p>The task at a glance is in <a href="#tbl-task">Table&nbsp;1</a>.</p>
+    <ul class="link-list">
+      <li><a href="https://openadmet.ghost.io/predicting-pxr-induction-we-have-liftoff/">Official announcement</a></li>
+      <li><a href="https://huggingface.co/spaces/openadmet/pxr-challenge">Challenge on Hugging Face</a></li>
+      <li><a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Official technical wrap-up (Part I)</a></li>
+    </ul>
     <figure class="chart-figure" id="tbl-task">
       <table class="spec-table">
-      <thead>
-        <tr><th>Item</th><th>Value</th><th>Notes</th></tr>
-      </thead>
-      <tbody>
-        <tr><th>Target</th><td class="val">pEC50</td><td>higher is a stronger PXR inducer</td></tr>
-        <tr><th>Metric</th><td class="val">MAE</td><td>regression task</td></tr>
-        <tr><th>Training set</th><td class="val">4,140</td><td>labeled compounds</td></tr>
-        <tr><th>Analog Set 1</th><td class="val">253</td><td>unblinded at the start of Phase 2</td></tr>
-        <tr><th>Analog Set 2</th><td class="val">260</td><td>blinded throughout</td></tr>
-        <tr><th>Test total</th><td class="val">513</td><td>AS1 + AS2</td></tr>
-      </tbody>
+        <thead>
+          <tr><th>Item</th><th>Value</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Target / metric</th><td class="val">pEC50 / MAE</td><td>higher is a stronger PXR inducer</td></tr>
+          <tr><th>Training set (Train)</th><td class="val">4,140</td><td>with pEC50 labels</td></tr>
+          <tr><th>Test (AS1 / AS2)</th><td class="val">253 / 260</td><td>513 in total; the final ranking used AS2, blinded to the end</td></tr>
+          <tr><th>Auxiliary data (AUX)</th><td class="val">10,875</td><td>single-concentration <code>log2fc</code> only, no pEC50</td></tr>
+        </tbody>
       </table>
-      <figcaption>Table 1: The Track&nbsp;1 (Activity) setup. It is a pEC50 regression scored on MAE. Of the 513 test compounds, only AS1 is unblinded at the start of Phase 2.</figcaption>
+      <figcaption>Table 1: Track&nbsp;1  at a glance. There are 4,140 compounds with pEC50 and 10,875 in the single-concentration auxiliary assay.</figcaption>
+    </figure>
+
+    <h3>Final Phase 2 result</h3>
+    <p>
+      AS2 (260 compounds), fully blind. Rank 4 of 95.
+    </p>
+    <div class="table-scroll">
+      <table class="metric-table">
+        <thead><tr><th>Metric</th><th>MAE</th><th>RAE</th><th>R²</th><th>Spearman ρ</th><th>Kendall τ</th></tr></thead>
+        <tbody>
+          <tr><th>Score</th><td>0.4113</td><td>0.5703</td><td>0.6008</td><td>0.8161</td><td>0.6225</td></tr>
+          <tr><th>Rank</th><td>4</td><td>4</td><td>2</td><td>11</td><td>17</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="standing">Where this entry stands among the top teams</h3>
+    <p>
+      The final top seven are mostly AI drug-discovery and biotech companies and university groups, some of them using in-house data (<a href="#tbl-top7">Table&nbsp;2</a>). What I am happiest about is placing 4th (Tier&nbsp;1) among them <strong>as an individual, with no lab compute, one home gaming PC (RTX 5080, 16&nbsp;GB) and public data only</strong>.
+    </p>
+    <figure class="chart-figure" id="tbl-top7">
+      <div class="table-scroll">
+        <table class="metric-table">
+          <thead>
+            <tr><th>Rank</th><th class="bk">Affiliation / team</th><th class="bk">Type</th><th>Models</th><th class="bk">In-house data</th><th>MAE</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>1</th><td class="bk">Inductive Bio</td><td class="bk">Company</td><td>2</td><td class="bk">Yes</td><td>0.4061</td></tr>
+            <tr><th>2</th><td class="bk">Univ. of Florida</td><td class="bk">University</td><td>15+</td><td class="bk">—</td><td>0.4092</td></tr>
+            <tr><th>3</th><td class="bk">Univ. of Florida</td><td class="bk">University</td><td>15+</td><td class="bk">—</td><td>0.4104</td></tr>
+            <tr class="hi"><th>4</th><td class="bk">N283T (this report)</td><td class="bk">Individual (1)</td><td>9</td><td class="bk">—</td><td>0.4113</td></tr>
+            <tr><th>5</th><td class="bk">ANTARES Therapeutics</td><td class="bk">Company</td><td>2+</td><td class="bk">Yes</td><td>0.4121</td></tr>
+            <tr><th>6</th><td class="bk">MetaCoder</td><td class="bk">Company</td><td>7+</td><td class="bk">—</td><td>0.4139</td></tr>
+            <tr><th>7</th><td class="bk">Deep MedChem</td><td class="bk">Company</td><td>6+</td><td class="bk">—</td><td>0.4149</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>Table 2: The top seven teams in Phase&nbsp;2, from Table 1 of the official wrap-up (<a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Part I</a>). “Models” is the ensemble size (Ens.). Tier&nbsp;1 is the top 28 teams, which are not statistically distinguishable.</figcaption>
     </figure>
   </section>
 
-  <section id="results">
-    <h2>2. Results</h2>
-    <p>
-      Scores came out at <strong>three</strong> main points. The live leaderboard moved with every submission, so these three are the only standings that hold still afterwards.
-    </p>
-    <div class="phase-block">
-      <h3>Phase 1 final <span class="badge">AS1 (253)</span><span class="badge soft">live LB</span><span class="phase-rank">rank <b>8</b></span></h3>
-      <p class="phase-eval">Final score on the live leaderboard</p>
-      <div class="stat-strip">
-        <div class="stat"><span class="stat-l">MAE</span><span class="stat-v">0.4071</span></div>
-        <div class="stat"><span class="stat-l">RAE</span><span class="stat-v">0.5115</span></div>
-        <div class="stat"><span class="stat-l">R²</span><span class="stat-v">0.6783</span></div>
-        <div class="stat"><span class="stat-l">Spearman ρ</span><span class="stat-v">0.8455</span></div>
-        <div class="stat"><span class="stat-l">Kendall τ</span><span class="stat-v">0.6566</span></div>
-      </div>
-    </div>
-
-    <div class="phase-block">
-      <h3>Interim <span class="badge">AS1 + AS2 (513)</span><span class="badge soft">one-off LB</span><span class="phase-rank">rank <b>4</b> / 338</span></h3>
-      <p class="phase-eval">Same model as Phase 1 final</p>
-      <div class="stat-strip">
-        <div class="stat"><span class="stat-l">MAE</span><span class="stat-v">0.4059</span><span class="stat-r">rank <b>4</b></span></div>
-        <div class="stat"><span class="stat-l">RAE</span><span class="stat-v">0.5359</span><span class="stat-r">rank <b>4</b></span></div>
-        <div class="stat"><span class="stat-l">R²</span><span class="stat-v">0.6496</span><span class="stat-r">rank <b>2</b></span></div>
-        <div class="stat"><span class="stat-l">Spearman ρ</span><span class="stat-v">0.8343</span><span class="stat-r">rank <b>3</b></span></div>
-        <div class="stat"><span class="stat-l">Kendall τ</span><span class="stat-v">0.6459</span><span class="stat-r">rank <b>4</b></span></div>
-      </div>
-    </div>
-
-    <div class="phase-block">
-      <h3>Phase 2 <span class="badge">AS2 (260)</span><span class="badge soft">no LB</span><span class="phase-rank">rank <b>4</b> / 95</span></h3>
-      <p class="phase-eval">Final standing — the AS1 labels were public once Phase 1 closed</p>
-      <div class="stat-strip">
-        <div class="stat"><span class="stat-l">MAE</span><span class="stat-v">0.4113</span><span class="stat-r">rank <b>4</b></span></div>
-        <div class="stat"><span class="stat-l">RAE</span><span class="stat-v">0.5703</span><span class="stat-r">rank <b>4</b></span></div>
-        <div class="stat"><span class="stat-l">R²</span><span class="stat-v">0.6008</span><span class="stat-r">rank <b>2</b></span></div>
-        <div class="stat"><span class="stat-l">Spearman ρ</span><span class="stat-v">0.8161</span><span class="stat-r">rank <b>11</b></span></div>
-        <div class="stat"><span class="stat-l">Kendall τ</span><span class="stat-v">0.6225</span><span class="stat-r">rank <b>17</b></span></div>
-      </div>
-    </div>
-
-    <p class="metrics-key">MAE is the only ranked metric; the ranks for the others are our own count from the LB values.</p>
-    <p class="metrics-key">The full final leaderboard is viewable on the challenge's <a href="https://huggingface.co/spaces/openadmet/pxr-challenge">Hugging Face Space</a> (Leaderboard tab). Organizers' write-ups: <a href="https://openadmet.ghost.io/woah-were-halfway-there/">Phase 1 results</a> and the <a href="https://openadmet.ghost.io/its-the-end-of-the-pxr-challenge-as-we-know-it-and-i-feel-fine/">post-challenge wrap-up</a>.</p>
-  </section>
   <section id="strategy">
-    <h2>3. Strategy</h2>
+    <h2><span class="num">2</span> Strategy: MFL × TFM</h2>
     <p>
-      The strategy was built on Buterez et&nbsp;al.'s paper on multi-fidelity transfer learning.
-      In hindsight, getting to that paper was one of the biggest reasons the result landed where it did.
+      The accuracy comes from combining <strong>multi-fidelity learning (MFL)</strong> with a <strong>tabular foundation model (TFM, here TabPFN)</strong>.
     </p>
 
-    <h3 id="aux-data">The auxiliary data</h3>
+    <h3 id="mfl">Auxiliary data and multi-fidelity learning</h3>
     <p>
-      At first we built features and models from the Train pEC50 labels alone. But there are only
-      <strong>4,140</strong> pEC50 labels, and accuracy plateaued almost immediately.
-      The challenge data also ships a single-concentration reporter assay as auxiliary data
-      (<strong>log2 fold-change</strong>, or log2fc, at 8.25&nbsp;µM and 33&nbsp;µM), and it covers
-      far more compounds. We knew that auxiliary signal was there; we did not know
-      how to use it well. Naive ideas such as converting it into pseudo pEC50 labels only lowered accuracy.
+      Accuracy plateaus quickly on the 4,140 Train pEC50 labels alone. The auxiliary data (AUX) adds single-concentration <strong><code>log2fc</code></strong> (8.25&nbsp;µM / 33&nbsp;µM) for 10,875 compounds, while Test comes with nothing but SMILES (<a href="#tbl-data">Table&nbsp;3</a>).
     </p>
-    <ul>
-      <li><strong>Train / Test / AUX data</strong> — the three distributed sets, each with a different set of columns filled in (Table&nbsp;2)</li>
-      <li><strong>Test is SMILES only</strong> — it carries no measured values, so no log2fc is available for Test either</li>
-      <li>log2fc is measured at two concentrations, so there are two readings per compound</li>
-    </ul>
-    <figure class="chart-figure">
+    <figure class="chart-figure" id="tbl-data">
       <div class="table-scroll">
         <table class="roster-table">
           <thead>
-            <tr><th>Dataset</th><th>Compounds</th><th class="c">SMILES</th><th class="c">pEC50</th><th class="c">Emax</th><th class="c">counter assay</th><th class="c aux">log2fc 8.25 µM</th><th class="c aux">log2fc 33 µM</th></tr>
+            <tr><th>Dataset</th><th class="num">Compounds</th><th class="c">SMILES</th><th class="c">pEC50</th><th class="c">Emax</th><th class="c">counter assay</th><th class="c aux">log2fc 8.25 µM</th><th class="c aux">log2fc 33 µM</th></tr>
           </thead>
           <tbody>
             <tr><th>Train</th><td class="num">4,140</td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="part">2,860</span></td><td class="c aux"><span class="part">2,374</span></td><td class="c aux"><span class="part">2,321</span></td></tr>
@@ -258,690 +219,462 @@
           </tbody>
         </table>
       </div>
-      <figcaption>Table 2: What each distributed set contains. ✓ means the column is filled in for every compound, a number means it is filled in for only that many, and ✗ means the column is absent from that set. For the whole assay funnel, OpenADMET's own dataset-construction diagram in the <a href="https://openadmet.ghost.io/predicting-pxr-induction-we-have-liftoff/">Phase 1 blog post</a> has the detail.</figcaption>
+      <figcaption>Table 3: What each distributed set contains. Test is SMILES only, with no measured <code>log2fc</code>.</figcaption>
+    </figure>
+    <p>
+      Simple approaches such as pseudo-labeling failed. A literature search with Claude Code and ChatGPT Deep Research led me to the multi-fidelity transfer learning of <strong>Buterez et&nbsp;al. (Nature Communications, 2024)</strong>. It carries information from the cheap, plentiful primary screen (<strong>LF</strong> = <code>log2fc</code>) to the expensive, scarce dose-response assay (<strong>HF</strong> = <code>pEC50</code>) (<a href="#fig-mfl-funnel">Figure&nbsp;1</a>).
+    </p>
+    <figure class="chart-figure" id="fig-mfl-funnel">
+      <div class="diagram-card">
+        <svg class="mf-svg" viewBox="0 0 268 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The multi-fidelity cascade: a primary screen narrows through hit selection to dose-response">
+          <g transform="translate(12,2)">
+            <rect x="0" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="8" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="16" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="24" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="32" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="32" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="40" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="40" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="48" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="48" y="48" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="56" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="16" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="24" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="32" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="40" width="6" height="6" fill="#7ac4b8"/><rect x="56" y="48" width="6" height="6" fill="#7ac4b8"/>
+          </g>
+          <line x1="84" y1="29" x2="98" y2="29" class="a-blue"/><path d="M97,25.8 L102,29 L97,32.2 Z" class="s-blue"/>
+          <g transform="translate(112,18)">
+            <rect x="0" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="0" y="16" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="8" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="8" y="16" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="16" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="16" y="16" width="6" height="6" fill="#7ac4b8"/>
+            <rect x="24" y="0" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="8" width="6" height="6" fill="#7ac4b8"/><rect x="24" y="16" width="6" height="6" fill="#7ac4b8"/>
+          </g>
+          <line x1="152" y1="29" x2="166" y2="29" class="a-blue"/><path d="M165,25.8 L170,29 L165,32.2 Z" class="s-blue"/>
+          <g transform="translate(178,17)">
+            <rect x="0" y="0" width="24" height="24" fill="none" stroke="#ef9f8c" stroke-width="1.2"/>
+            <polyline points="2.4,19.4 4.8,19.3 7.2,18.9 9.5,17.7 11.9,15.0 14.3,11.0 16.7,7.8 19.0,6.3 21.4,5.8" fill="none" stroke="#ef9f8c" stroke-width="1.3"/>
+            <circle cx="4.4" cy="19.3" r="1.25" fill="#ef9f8c"/><circle cx="8.4" cy="18.4" r="1.25" fill="#ef9f8c"/><circle cx="11.9" cy="15.0" r="1.25" fill="#ef9f8c"/><circle cx="15.4" cy="9.3" r="1.25" fill="#ef9f8c"/><circle cx="19.4" cy="6.2" r="1.25" fill="#ef9f8c"/>
+            <rect x="28" y="0" width="24" height="24" fill="none" stroke="#ef9f8c" stroke-width="1.2"/>
+            <polyline points="30.4,19.4 32.8,19.1 35.2,18.3 37.5,16.2 39.9,12.5 42.3,8.8 44.7,6.7 47.0,5.9 49.4,5.6" fill="none" stroke="#ef9f8c" stroke-width="1.3"/>
+            <circle cx="32.4" cy="19.2" r="1.25" fill="#ef9f8c"/><circle cx="36.4" cy="17.4" r="1.25" fill="#ef9f8c"/><circle cx="39.9" cy="12.5" r="1.25" fill="#ef9f8c"/><circle cx="43.4" cy="7.6" r="1.25" fill="#ef9f8c"/><circle cx="47.4" cy="5.8" r="1.25" fill="#ef9f8c"/>
+            <rect x="56" y="0" width="24" height="24" fill="none" stroke="#ef9f8c" stroke-width="1.2"/>
+            <polyline points="58.4,19.2 60.8,18.7 63.2,17.2 65.5,14.0 67.9,10.0 70.3,7.3 72.7,6.1 75.0,5.7 77.4,5.6" fill="none" stroke="#ef9f8c" stroke-width="1.3"/>
+            <circle cx="60.4" cy="18.8" r="1.25" fill="#ef9f8c"/><circle cx="64.4" cy="15.7" r="1.25" fill="#ef9f8c"/><circle cx="67.9" cy="10.0" r="1.25" fill="#ef9f8c"/><circle cx="71.4" cy="6.6" r="1.25" fill="#ef9f8c"/><circle cx="75.4" cy="5.7" r="1.25" fill="#ef9f8c"/>
+          </g>
+          <text x="43" y="72" text-anchor="middle" font-size="7.2" font-weight="700" class="s-teal">Primary screen (LF)</text>
+          <text x="43" y="83" text-anchor="middle" font-size="6.0" class="s-muted">cheap, many (10,875)</text>
+          <text x="127" y="72" text-anchor="middle" font-size="7.2" font-weight="700" class="s-teal">Hit selection</text>
+          <text x="127" y="83" text-anchor="middle" font-size="6.0" class="s-muted">a subset advances</text>
+          <text x="218" y="72" text-anchor="middle" font-size="7.2" font-weight="700" class="s-coral">Dose-response (HF)</text>
+          <text x="218" y="83" text-anchor="middle" font-size="6.0" class="s-muted">costly, few (pEC50)</text>
+        </svg>
+      </div>
+      <figcaption>Figure 1: The multi-fidelity structure of drug screening (<a href="https://www.nature.com/articles/s41467-024-45566-8">Buterez et&nbsp;al., Nature Communications 2024</a>).</figcaption>
     </figure>
 
-    <h3 id="buterez">Finding Buterez et al.</h3>
+    <h3 id="tfm">Pairing it with TabPFN</h3>
     <p>
-      To break the plateau, we had Claude Code draft a research prompt that laid the situation out
-      as it stood (scarce pEC50, an abundant auxiliary assay, pseudo-labeling that did not work),
-      then asked for ways to exploit the auxiliary signal. Running that prompt through ChatGPT Deep Research
-      surfaced Buterez et&nbsp;al.
+      Test has no measured <code>log2fc</code>, so I used the signal in two ways: <strong>(1) add predicted <code>log2fc</code> as features</strong>, and <strong>(2) pretrain an encoder on <code>log2fc</code>, freeze it, and pass on its embedding</strong>. What mattered most was putting <strong>TabPFN</strong>, a tabular foundation model, downstream as the readout (<a href="#fig-mfl-entry">Figure&nbsp;2</a>).
     </p>
-    <div class="paper-card">
-      <p class="paper-card__title"><a href="https://www.nature.com/articles/s41467-024-45566-8">Transfer learning with graph neural networks for improved molecular property prediction in the multi-fidelity setting</a></p>
-      <p class="paper-card__meta">David Buterez et al. (Cambridge / AstraZeneca) · Nature Communications, 2024 · <a href="https://doi.org/10.1038/s41467-024-45566-8">DOI: 10.1038/s41467-024-45566-8</a></p>
-    </div>
-
-    <h4>What the paper compares</h4>
-    <p>
-      The paper is about the <strong>multi-fidelity</strong> situation: the tiers of a drug-screening cascade.
-    </p>
-    <div class="cascade">
-      <div class="cascade__tier">
-        <span class="cascade__tag">low-fidelity</span>
-        <span class="cascade__what">primary screen (single concentration)</span>
-        <span class="cascade__note">cheap, plentiful, noisy</span>
+    <figure class="chart-figure" id="fig-mfl-entry">
+      <div class="diagram-card">
+        <svg class="mf-svg" viewBox="0 0 268 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A model pretrained on the LF screen adds predicted log2fc to the descriptors, and TabPFN predicts pEC50">
+          <rect x="2" y="2" width="54" height="22" class="b-lf"/>
+          <text x="29" y="12.2" text-anchor="middle" font-size="8.0" font-weight="700" class="s-teal">LF screen</text>
+          <text x="29" y="19.6" text-anchor="middle" font-size="5.8" class="s-muted">log2fc labels</text>
+          <line x1="58" y1="13" x2="66" y2="13" class="a-teal"/><path d="M65,9.8 L70,13 L65,16.2 Z" class="h-teal"/>
+          <rect x="71" y="2" width="56" height="22" class="b-lm"/>
+          <text x="99" y="12.2" text-anchor="middle" font-size="8.0" font-weight="700" class="s-white">LF model</text>
+          <text x="99" y="19.6" text-anchor="middle" font-size="5.8" class="s-white-soft">pretrained</text>
+          <line x1="99" y1="24" x2="99" y2="44" class="a-teal"/><path d="M95.8,43 L99,48 L102.2,43 Z" class="h-teal"/>
+          <text x="106" y="38.5" font-size="6.8" font-weight="700" class="s-teal">predicted log2fc</text>
+          <text x="138" y="10.8" font-size="7.0" font-weight="700" class="s-ink">No fine-tuning on HF</text>
+          <text x="138" y="19.6" font-size="5.8" class="s-muted">the LF model only adds features</text>
+          <rect x="2" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="13" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="24" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="35" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="46" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="57" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="68" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="79" y="50" width="9" height="22" class="b-desc"/>
+          <rect x="91" y="50" width="16" height="22" class="b-pred"/>
+          <text x="54" y="82" text-anchor="middle" font-size="6.0" class="s-muted">descriptors + embeddings</text>
+          <line x1="111" y1="61" x2="122" y2="61" class="a-blue"/><path d="M121,57.8 L126,61 L121,64.2 Z" class="s-blue"/>
+          <rect x="128" y="50" width="60" height="22" class="b-tp"/>
+          <text x="158" y="64.2" text-anchor="middle" font-size="9.0" font-weight="700" class="s-white">TabPFN</text>
+          <text x="158" y="82" text-anchor="middle" font-size="6.0" class="s-muted">foundation model</text>
+          <line x1="192" y1="61" x2="203" y2="61" class="a-blue"/><path d="M202,57.8 L207,61 L202,64.2 Z" class="s-blue"/>
+          <rect x="209.8" y="50.8" width="55.4" height="20.4" class="b-hf"/>
+          <text x="237.5" y="64.2" text-anchor="middle" font-size="9.0" font-weight="700" class="s-coral">pEC50</text>
+          <text x="237.5" y="82" text-anchor="middle" font-size="6.0" class="s-muted">HF target</text>
+        </svg>
       </div>
-      <div class="cascade__arrow">
-        <span class="cascade__mark" aria-hidden="true">→</span>
-        <span class="cascade__note">500× gap in count</span>
-      </div>
-      <div class="cascade__tier is-hf">
-        <span class="cascade__tag">high-fidelity</span>
-        <span class="cascade__what">dose-response (pXC50)</span>
-        <span class="cascade__note">expensive, few, the value you want</span>
-      </div>
-    </div>
-    <p class="cascade__ask">
-      The paper asks <strong>how to put the cheap side to work predicting the expensive side</strong>. It compares six ways of doing it.
-    </p>
-    <ol class="strat-grid">
-      <li class="strat"><span class="strat__n">1</span><span class="strat__body">Add the raw LF labels as features</span><span class="strat__count">10</span></li>
-      <li class="strat"><span class="strat__n">2</span><span class="strat__body">Add the <strong>labels an LF model predicts</strong></span><span class="strat__count">3</span></li>
-      <li class="strat"><span class="strat__n">3</span><span class="strat__body">Hybrid — measured for training, predicted for inference</span><span class="strat__count">2</span></li>
-      <li class="strat"><span class="strat__n">4</span><span class="strat__body">Add the LF model's <strong>embedding</strong></span><span class="strat__count">10</span></li>
-      <li class="strat"><span class="strat__n">5</span><span class="strat__body">Pretrain on LF, then fine-tune as usual</span><span class="strat__count">0</span></li>
-      <li class="strat"><span class="strat__n">6</span><span class="strat__body">Pretrain on LF, fine-tune <strong>the readout only</strong></span><span class="strat__count">26</span></li>
-    </ol>
-    <p class="metrics-key">The number on the right is how many of the 51 cases that strategy won.</p>
-    <p>
-      The paper concludes that adding the raw labels alone cuts MAE by 10 to 40%, and that embeddings beat
-      that by up to a further 10%.
-    </p>
-
-    <h4 id="adapting">Adapting it</h4>
-    <p>
-      This is where our case starts. The challenge data dropped straight into the setting the paper assumes (Table&nbsp;3).
-    </p>
-    <figure class="chart-figure" id="tbl-fidelity">
-      <table class="spec-table">
-      <thead><tr><th>Fidelity</th><th>What it maps to here</th><th>Count</th></tr></thead>
-      <tbody>
-        <tr><th>high-fidelity</th><td>Train pEC50</td><td class="val">4,140 labels</td></tr>
-        <tr><th>low-fidelity</th><td>single-concentration log2fc</td><td class="val">10,875 compounds</td></tr>
-      </tbody>
-      </table>
-      <figcaption>Table 3: How the paper's multi-fidelity setting maps onto the challenge data. High-fidelity is the scored pEC50, low-fidelity the auxiliary log2fc.</figcaption>
+      <figcaption>Figure 2: The MFL × TFM pipeline. Predictions and frozen embeddings from the LF model go to TabPFN, which predicts pEC50.</figcaption>
     </figure>
-    <p>It differed from the paper in two main ways.</p>
-    <ul>
-      <li><strong>The raw labels are unusable</strong> — Test has no measurements, so <span class="strat-ref">1</span> and <span class="strat-ref">3</span> were off the table from the start</li>
-      <li><strong>Far less LF data</strong> — the paper had over a million measurements; we had 10,875 compounds</li>
-    </ul>
     <p>
-      Of what was left, we took <span class="strat-ref coral">2</span> and <span class="strat-ref coral">4</span>.
+      With the same <code>log2fc</code>-pretrained ChemProp and only the downstream part swapped, <strong>frozen embedding + TabPFN</strong> clearly beat both the adaptive readout the paper recommends and direct fine-tuning (<a href="#tbl-downstream">Table&nbsp;4</a>).
     </p>
-    <ol class="strat-grid">
-      <li class="strat is-picked"><span class="strat__n">2</span><span class="strat__body">Add the predictions <code>log2fc_8p25_pred</code> / <code>log2fc_33_pred</code> as features</span></li>
-      <li class="strat is-picked"><span class="strat__n">4</span><span class="strat__body">Hand over the frozen embedding of an encoder pretrained on log2fc</span></li>
-    </ol>
-    <p>
-      On top of that we put <strong>TabPFN</strong> downstream, which the paper never considers. Table&nbsp;4 compares downstream models with the encoder held fixed at the same ChemProp (D-MPNN).
-    </p>
-    <figure class="chart-figure">
+    <figure class="chart-figure" id="tbl-downstream">
       <div class="table-scroll">
         <table class="metric-table">
-          <thead><tr><th>Downstream</th><th>OOF MAE</th><th>Spearman</th></tr></thead>
+          <thead><tr><th>Downstream readout (same encoder)</th><th>OOF MAE</th><th>Spearman ρ</th></tr></thead>
           <tbody>
-            <tr class="hi"><th><span class="strat-ref coral">4</span>'s embedding, read by TabPFN</th><td>0.437</td><td>0.807</td></tr>
-            <tr><th><span class="strat-ref">6</span>train an adaptive readout (the paper's pick)</th><td>0.482</td><td>0.758</td></tr>
-            <tr><th><span class="strat-ref">5</span>fine-tune directly, no freezing</th><td>0.507</td><td>0.755</td></tr>
+            <tr class="hi"><th>Frozen embedding, read by TabPFN</th><td>0.437</td><td>0.807</td></tr>
+            <tr><th>Train an adaptive readout (the paper's pick)</th><td>0.482</td><td>0.758</td></tr>
+            <tr><th>Fine-tune directly on pEC50, no freezing</th><td>0.507</td><td>0.755</td></tr>
           </tbody>
         </table>
       </div>
-      <figcaption>Table 4: OOF results for the same log2fc-pretrained ChemProp with only the downstream model changed.</figcaption>
+      <figcaption>Table 4: Downstream models compared on the same <code>log2fc</code>-pretrained ChemProp.</figcaption>
     </figure>
-    <p>
-      The more we froze and the simpler we kept the downstream model, the better it got. The framework is
-      the paper's; only the downstream part is swapped out.
-    </p>
+    <div class="note">
+      <strong>Adopted after the challenge:</strong>
+      OpenADMET covered this setup, passing primary-screen predictions and molecular embeddings to a TFM, in its blog post
+      <a href="https://openadmet.ghost.io/are-tabular-foundation-models-all-you-need/">Are Tabular Foundation Models All You Need?</a>
+      and made it an official baseline in <code>openadmet-models</code>.
+    </div>
 
-    <h3 id="pred-log2fc">Predicted log2fc: the strongest feature</h3>
+    <h3 id="pred-log2fc">How strong predicted log2fc is</h3>
     <p>
-      This is what strategy <span class="strat-ref coral">2</span> looked like in practice. We trained a
-      <strong>ChemProp</strong> model to predict the single-concentration log2fc and added its two
-      predicted columns (8.25&nbsp;µM and 33&nbsp;µM) to the features. This report calls them
-      <strong>pred log2fc</strong>. How the predictor is built is covered below in the
-      <a href="#members">ChemProp member description</a>.
+      ChemProp (averaged over 10 seeds) predicts <code>log2fc</code> at 8.25&nbsp;µM and 33&nbsp;µM for all 13,136 compounds. These two columns, <strong>pred log2fc</strong>, fill in the missing values and smooth out noise, so they correlate with pEC50 better than the measurements do (<a href="#fig-scatter">Figures&nbsp;3</a> and <a href="#fig-featcorr">4</a>).
     </p>
-    <figure class="chart-figure">
+    <figure class="chart-figure" id="fig-scatter">
       <div class="scatter-grid">
-        <div id="chart-feat-0" class="chart chart-mini" style="height:280px"></div>
-        <div id="chart-feat-1" class="chart chart-mini" style="height:280px"></div>
-        <div id="chart-feat-2" class="chart chart-mini is-pick" style="height:280px"></div>
-        <div id="chart-feat-3" class="chart chart-mini is-pick" style="height:280px"></div>
+        <div id="chart-feat-0" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-1" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-2" class="chart chart-mini" style="height:310px"></div>
+        <div id="chart-feat-3" class="chart chart-mini" style="height:310px"></div>
       </div>
-      <figcaption>Figure 1: The four log2fc variants against Train pEC50 (one point per compound). The observed side exists only for compounds the assay actually ran on: 2,374 and 2,321 against the 4,140 in Train.</figcaption>
+      <figcaption>Figure 3: Train pEC50 against observed (top) and predicted (bottom) log2fc. The predictions cover all 4,140 compounds, with r = 0.75 / 0.80.</figcaption>
+    </figure>
+    <figure class="chart-figure" id="fig-featcorr">
+      <div class="hbar-card" role="img" aria-label="Pearson correlation of representative features with Train pEC50">
+        <div class="hbar-head"><span>Feature</span><span>|Pearson r| (signed value)</span></div>
+        <div class="hbar-rows">
+          <div class="hbar-row is-hi">
+            <span class="hbar-label">pred log2fc (33 µM)</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:94.1%"></div></div>
+            <span class="hbar-val">+0.80</span>
+          </div>
+          <div class="hbar-row is-hi">
+            <span class="hbar-label">pred log2fc (8.25 µM)</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:88.2%"></div></div>
+            <span class="hbar-val">+0.75</span>
+          </div>
+          <div class="hbar-row is-teal">
+            <span class="hbar-label">Observed log2fc (8.25 µM)<small>n = 2,374</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:84.7%"></div></div>
+            <span class="hbar-val">+0.72</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Boltz-2 affinity<small>log10 IC50, so negative</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:63.5%"></div></div>
+            <span class="hbar-val">−0.54</span>
+          </div>
+          <div class="hbar-row is-teal">
+            <span class="hbar-label">Observed log2fc (33 µM)<small>n = 2,321</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:58.8%"></div></div>
+            <span class="hbar-val">+0.50</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">logP</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:56.5%"></div></div>
+            <span class="hbar-val">+0.48</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">Molecular weight</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:43.5%"></div></div>
+            <span class="hbar-val">+0.37</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">Boltz-2 ipTM</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:35.3%"></div></div>
+            <span class="hbar-val">+0.30</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">Aromatic rings</span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:27.1%"></div></div>
+            <span class="hbar-val">+0.23</span>
+          </div>
+        </div>
+      </div>
+      <figcaption>Figure 4: Correlation of representative features with Train pEC50 (Pearson r). The two pred log2fc columns lead the descriptors and the Boltz-2 scores.</figcaption>
     </figure>
     <p>
-      The bottom row of Figure&nbsp;1 is pred log2fc. It tracks pEC50 more closely than the observed row above it (r 0.75 / 0.80 vs 0.72 / 0.50), and the observed values only exist where the assay was run.
-      Swapping in the prediction fills the coverage gap and smooths the signal at the same time.
+      In a quick check after the challenge, <strong>linear regression on the two pred log2fc columns alone</strong> matched LightGBM on 217 RDKit descriptors in MAE and beat it in rank correlation (<a href="#tbl-ablation">Table&nbsp;5</a>).
     </p>
-    <figure class="chart-figure">
-      <div id="chart-featcorr" class="chart" style="height:210px"></div>
-      <figcaption>Figure 2: Correlation of representative features with Train pEC50. The Boltz-2 affinity has the opposite sign because it is a log10 IC50. The denominators differ by column: 2,374 and 2,321 compounds for observed log2fc, 4,139 for the Boltz-2 columns (one compound has no prediction), and all 4,140 of Train for the rest.</figcaption>
-    </figure>
-    <p>
-      Set beside the other features in Figure&nbsp;2, the two pred log2fc columns still lead.
-      The descriptors are all weak on their own; inside the model they work as context filling in around pred log2fc.
-    </p>
-    <p>
-      Accuracy is not the only thing it buys. pred log2fc is computed from SMILES, so it exists for Test
-      as well, which carries no measured labels at all. The predicted form is therefore the only way an assay-derived signal reaches the compounds we are scored on.
-    </p>
-
-    <h3 id="log2fc-alone">How far does pred log2fc alone get? <span class="badge post">post-challenge</span></h3>
-    <p>
-      To size the signal, we fit a few deliberately simple models on the Train pEC50 and scored them on the now-unblinded Test, AS1 + AS2 (Table&nbsp;5). The comparison point is an untuned LightGBM on the full RDKit descriptor set.
-    </p>
-    <figure class="chart-figure">
+    <figure class="chart-figure" id="tbl-ablation">
       <div class="table-scroll">
         <table class="metric-table">
           <thead>
-            <tr><th>Feature</th><th>Model</th><th>Dims</th><th>MAE</th><th>Spearman</th></tr>
+            <tr><th>Features</th><th class="bk">Model</th><th>Dims</th><th>Test MAE</th><th>Spearman ρ</th></tr>
           </thead>
           <tbody>
-            <tr class="hi"><th>pred 8.25 µM</th><td>linear</td><td>1</td><td>0.609</td><td>0.782</td></tr>
-            <tr class="hi"><th>pred 33 µM</th><td>linear</td><td>1</td><td>0.571</td><td>0.746</td></tr>
-            <tr class="hi"><th>pred log2fc (both)</th><td>linear</td><td>2</td><td>0.572</td><td>0.725</td></tr>
-            <tr><th>Boltz-2 affinity</th><td>linear</td><td>1</td><td>0.747</td><td>0.602</td></tr>
-            <tr><th>RDKit</th><td>LightGBM (untuned)</td><td>217</td><td>0.570</td><td>0.677</td></tr>
-            <tr class="ref"><th>Phase 1 submission</th><td>ensemble</td><td>~2,100</td><td>0.406</td><td>0.834</td></tr>
+            <tr class="hi"><th>pred log2fc (2 columns)</th><td class="bk">Linear regression</td><td>2</td><td>0.572</td><td>0.725</td></tr>
+            <tr><th>Boltz-2 affinity</th><td class="bk">Linear regression</td><td>1</td><td>0.747</td><td>0.602</td></tr>
+            <tr><th>RDKit descriptors</th><td class="bk">LightGBM (untuned)</td><td>217</td><td>0.570</td><td>0.677</td></tr>
+            <tr class="ref"><th>Phase 1 submission</th><td class="bk">Nine-member ensemble</td><td>~2,100</td><td>0.406</td><td>0.834</td></tr>
           </tbody>
         </table>
       </div>
-      <figcaption>Table 5: A quick held-out check, fit on the Train pEC50 and scored on the unblinded Test (AS1 + AS2, 513 compounds) (<code>scripts/ablation_baselines.py</code>). The last row is the Phase 1 submission, put there as a yardstick.</figcaption>
+      <figcaption>Table 5: Baselines fit on Train and scored on the unblinded Test (513 compounds), run after the challenge.</figcaption>
     </figure>
-    <p>
-      A single pred log2fc column already reaches MAE 0.57 to 0.61, and two columns through a plain linear
-      fit <strong>match the untuned 217-dimension LightGBM</strong> (0.570). On rank correlation they are
-      ahead (Spearman 0.72 to 0.78 vs 0.68). All of them clearly beat the Boltz-2 affinity score (0.75).
-      Predicting a single assay-derived signal does the work of one whole generic descriptor model.
-    </p>
   </section>
-  <section id="ensemble">
-    <h2>4. The ensemble</h2>
-    <figure class="chart-figure">
-      <img class="figure-img" src="assets/img/model-overview.svg" alt="Overview diagram of the nine members" />
-      <figcaption>Figure 3: The system as a whole. Members fall into three families by how their features are built, and the readout is TabPFN in every case.</figcaption>
+
+  <section id="model">
+    <h2><span class="num">3</span> The model, and Boltz-2 as a representation</h2>
+
+    <h3 id="ensemble">Three families, nine members</h3>
+    <p>
+      The final model has <strong>nine members in three families</strong> that differ in how their features are built. <strong>TabPFN</strong> reads out every one, and <strong>Caruana forward selection</strong> (under UMAP cluster-split CV) combines them (<a href="#fig-overview">Figure&nbsp;5</a>, <a href="#tbl-members">Table&nbsp;6</a>).
+    </p>
+    <figure class="chart-figure" id="fig-overview">
+      <div class="diagram-card is-light">
+        <img class="figure-img" src="assets/img/model-overview.svg" alt="Overview of the ensemble: three families, nine members" />
+      </div>
+      <figcaption>Figure 5: The whole system. Three families build the features, and TabPFN reads out all of them. Click to enlarge.</figcaption>
     </figure>
-    <p>
-      The final system is an <strong>ensemble of nine members</strong> (Figure&nbsp;3). The only thing that varies between them is
-      <strong>how the features are built</strong>, and that splits three ways.
-    </p>
-    <ul>
-      <li><strong>tabular core</strong> — the 2,103 dimensions of descriptors and pred log2fc, passed through unchanged</li>
-      <li><strong>frozen embed</strong> — an encoder pretrained on log2fc, frozen; its embedding goes in instead</li>
-      <li><strong>Boltz trunk</strong> — the internal representation from Boltz-2
-        <ul><li>the only family with no log2fc in it</li></ul>
-      </li>
-    </ul>
-    <p>
-      The readout head is <strong><a href="https://github.com/PriorLabs/tabpfn">TabPFN</a></strong> for every member;
-      all that differs is what sits in front of it.
-    </p>
-    <p>The nine members, with the aliases used from here on, are in <a href="#tbl-members">Table&nbsp;6</a>.</p>
+    <dl class="defs">
+      <div><dt>Tabular core (2)</dt><dd>Mordred, CheMeleon, RDKit and Boltz-2 features plus <code>pred log2fc</code>, about 2,103 dimensions. One member uses every column, the other the top 500.</dd></div>
+      <div><dt>Frozen embeds (5)</dt><dd>ChemProp, KERMT, MoLFormer, GatedGCN and AttentiveFP, pretrained on <code>log2fc</code> and frozen.</dd></div>
+      <div><dt>Boltz-2 trunk (2)</dt><dd>Pooled internal representations from Boltz-2. The <strong>only family that uses no <code>log2fc</code></strong>.</dd></div>
+    </dl>
     <figure class="chart-figure" id="tbl-members">
-    <div class="table-scroll">
-      <table class="roster-table">
-        <thead>
-          <tr><th>Alias</th><th>Encoder / features</th><th>Family</th><th class="c">Strategy</th><th class="num">OOF MAE</th><th class="num">Weight</th></tr>
-        </thead>
-        <tbody data-member-rows></tbody>
-      </table>
-    </div>
-      <figcaption>Table 6: The nine members of the final ensemble and the aliases used from here on, ordered by Caruana weight. Strategy uses the six numbers from Section 3; the two Boltz trunk members are none of them, because they use no log2fc. OOF MAE is that member's value on its own.</figcaption>
-    </figure>
-    <p>
-      The CV split is a <strong>UMAP cluster split</strong> (Morgan FP + UMAP → KMeans). Of the ones we tried it tracked the public LB most closely;
-      that is the whole case for it, not that it is a better split. To combine the members we used <strong>Caruana forward selection</strong>
-      (<a href="https://dl.acm.org/doi/10.1145/1015330.1015432">Caruana et&nbsp;al., ICML 2004</a>).
-      What we submitted was not this ensemble itself but its output with a post-hoc calibration and gate layered on top (<a href="#calibration">6. Calibration</a>).
-    </p>
-
-    <h3 id="member-independence">How independent are the members? <span class="badge post">post-challenge</span></h3>
-    <p>
-      Not very. <strong>All 36 pairs land between 0.81 and 0.98, mean 0.88</strong> (Figure&nbsp;4).
-      Members sharing the same log2fc running high is no surprise, but
-      <strong>even the Boltz trunk members, which carry no log2fc at all, sit at 0.81 to 0.88 against the rest</strong>.
-      What that says is that there is no cue stronger than log2fc, and that there was not much information to go around in the first place.
-    </p>
-    <figure class="chart-figure">
-      <div id="chart-membercorr" class="chart" style="height:440px"></div>
-      <figcaption>Figure 4: Correlation matrix of the members' test predictions, ordered by Caruana weight. Darker means more correlated. The weights were set on OOF error, so these numbers come from a different slice, the scored one, taken after the fact.</figcaption>
-    </figure>
-    <p>
-      This is correlation between <strong>test predictions</strong>, though, not the OOF correlation Caruana used to set the weights.
-      Recomputed out-of-fold it becomes <strong>0.90 to 0.99, mean 0.93</strong>, and the small gap where Boltz sat lower disappears too.
-    </p>
-    <p>
-      The ensemble still earns its place, not because it blends independent views but because it works as a
-      <strong>buffer</strong>. Drop the low-weight members and one family's share climbs to 0.94, while the public LB gets 0.006 worse. What the small members do is stop a strong but highly correlated member (top500 above all) from taking over the prediction.
-      That is also why progress stalled. Round after round, new models either got rejected as too correlated or made things worse when we forced them in, so we moved our focus to calibration and the gate.
-    </p>
-  </section>
-  <section id="members">
-    <h2>5. The members</h2>
-    <p>
-      This section opens up the three families one at a time, using the aliases. Standalone OOF MAE
-      and Caruana weights are in <a href="#ensemble">the table in Section 4</a>.
-    </p>
-
-    <h3 id="tabular-core">5.1 Tabular core (tabular-full, tabular-top500)</h3>
-    <p>
-      The two highest-weighted members share a single feature stack: a
-      <strong>roughly 2,103-dimension tabular matrix</strong> built by concatenating complementary blocks.
-    </p>
-    <figure class="chart-figure">
-      <table class="spec-table">
-        <thead><tr><th>Block</th><th>Dims</th><th>What it is</th></tr></thead>
-        <tbody>
-          <tr><th><a href="https://mordred-descriptor.github.io/documentation/master/">Mordred</a></th><td class="val">1,515</td><td>2D molecular descriptors</td></tr>
-          <tr><th><a href="https://github.com/JacksonBurns/chemeleon">CheMeleon</a></th><td class="val">300</td><td>ChemProp-MPNN foundation fingerprint</td></tr>
-          <tr><th><a href="https://rdkit.org/docs/index.html">RDKit</a></th><td class="val">217</td><td>standard RDKit descriptors</td></tr>
-          <tr><th>Boltz-2 tier-1</th><td class="val">44</td><td>pocket-level pLDDT / PAE / PDE re-aggregations</td></tr>
-          <tr><th>Boltz-2 tier-0</th><td class="val">19</td><td>pose, confidence, and affinity scalars</td></tr>
-          <tr><th>pose-<a href="https://jazzy.readthedocs.io/en/latest/">Jazzy</a></th><td class="val">6</td><td>H-bond / hydration on the Boltz pose</td></tr>
-          <tr><th><a href="#pred-log2fc">pred log2fc</a></th><td class="val">2</td><td>the pred log2fc columns from Strategy (8.25 and 33 µM)</td></tr>
-        </tbody>
-      </table>
-      <figcaption>Table 7: What makes up the 2,103 dimensions the tabular core shares. The two pred log2fc columns are the same ones covered in the Strategy section, and they are also why these two members are the strongest single models.</figcaption>
-    </figure>
-
-    <h4>CheMeleon</h4>
-    <p>
-      <strong>CheMeleon</strong> is not strong on its own (a TabPFN reading CheMeleon alone scores about 0.512 MAE).
-      Added to the stack it clearly helped anyway: the same tabular core improved from 0.443 to 0.421.
-    </p>
-    <div class="aside">
-      <p>
-        Those 300 dimensions are an <strong>implementation mistake</strong>. The plan was to use CheMeleon's own
-        2,048 dimensions, but the Claude Code run that built the features saved the pretrained 2,048-dimension vector
-        after pushing it through an untrained 2048&rarr;300 projection.
-      </p>
-      <p>
-        We checked the 2,048-dimension version after the challenge: <strong>getting it right would not have improved the submission</strong>.
-        On its own, OOF improves from 0.5118 to 0.4983 while Test moves the wrong way, 0.5099 to 0.5132;
-        mixed into the full stack it is worse there too. See
-        <a href="https://github.com/N283T/pxr-iduction-challenge/pull/233">PR #233</a> for details.
-      </p>
-    </div>
-    <h4>Boltz-2 features</h4>
-    <p>
-      Boltz-2 contributes three blocks, 69 dimensions in all (<a href="#tbl-boltzfeat">Table&nbsp;8</a>).
-    </p>
-    <figure class="chart-figure" id="tbl-boltzfeat">
-    <div class="table-scroll">
-      <table class="roster-table">
-        <thead><tr><th>Block</th><th class="num">Dims</th><th>What it is</th></tr></thead>
-        <tbody>
-          <tr><th>tier-0</th><td class="num">19</td><td>Boltz's own scalar outputs: affinity, binding probability, and confidence</td></tr>
-          <tr><th>tier-1</th><td class="num">44</td><td>per-token confidence tensors (pLDDT / PAE / PDE) re-aggregated into pocket- and ligand-level statistics</td></tr>
-          <tr><th>pose-Jazzy</th><td class="num">6</td><td>ligand H-bond and hydration free energies computed on the Boltz pose (<a href="https://jazzy.readthedocs.io/en/latest/">Jazzy</a>)</td></tr>
-        </tbody>
-      </table>
-    </div>
-      <figcaption>Table 8: The three Boltz-2 blocks. tier-0 and tier-1 are Boltz's own output; only pose-Jazzy is a downstream calculation that takes the pose as input.</figcaption>
-    </figure>
-    <h4>top-500 selection</h4>
-    <p>
-      TabPFN is sensitive to how many columns it gets, so handing it all 2,103 is not necessarily best.
-      <strong>tabular-top500</strong> keeps only the top 500 columns by per-fold LightGBM gain (<strong>tabular-full</strong> is the one that passes everything straight through). Sweep K and the curve bottoms out between 500 and 600 (Figure&nbsp;5);
-      MAE was flat across that range, so we settled on 500, where Spearman was best.
-    </p>
-    <figure class="chart-figure">
-      <div id="chart-ksweep" class="chart" style="height:320px"></div>
-      <figcaption>Figure 5: OOF MAE (left axis) and Spearman ρ (right axis) as the number of top-gain features kept for TabPFN varies. Both point to an optimum around 500 to 600 (lowest MAE, highest Spearman). Keeping all 2,103 (dashed) is worse, and compressing all the way down to about 300 loses signal.</figcaption>
-    </figure>
-    <p>
-      Using LightGBM for the selection also buys a little interpretability, because its gain says what the model leaned on.
-      About <strong>three quarters</strong> of the gain sits on the two pred log2fc columns, and the rest is spread thinly across Mordred and CheMeleon (Figure&nbsp;6).
-      What the selector really does is keep the two pred log2fc columns and fill out the space with descriptors.
-    </p>
-    <figure class="chart-figure">
-      <div id="chart-lgbmgain" class="chart" style="height:280px"></div>
-      <figcaption>Figure 6: Share of LightGBM gain by feature family (over the full stack). The two pred log2fc columns account for about 74% of the gain; Mordred and CheMeleon supply most of the breadth.</figcaption>
-    </figure>
-    <p>
-      Zoom in on individual features and the same story gets sharper (Table&nbsp;9). The two pred log2fc columns are first and second by a wide margin (52% and 22% of the gain),
-      and after them no single feature reaches even 0.4%. The tail is a mix of CheMeleon dimensions and readable descriptors like
-      <code>SLogP</code>, <code>qed</code>, and the pose-Jazzy hydration terms.
-    </p>
-    <figure class="chart-figure">
       <div class="table-scroll">
-      <table class="metric-table">
-        <thead><tr><th>Feature</th><th class="bk">Family</th><th>Gain share</th></tr></thead>
-        <tbody>
-          <tr class="hi"><th>log2fc_8p25_pred</th><td class="bk">pred log2fc</td><td>51.6%</td></tr>
-          <tr class="hi"><th>log2fc_33_pred</th><td class="bk">pred log2fc</td><td>22.1%</td></tr>
-          <tr><th>chemeleon_067</th><td class="bk">CheMeleon</td><td>0.30%</td></tr>
-          <tr><th>chemeleon_006</th><td class="bk">CheMeleon</td><td>0.23%</td></tr>
-          <tr><th>chemeleon_175</th><td class="bk">CheMeleon</td><td>0.20%</td></tr>
-          <tr><th>chemeleon_131</th><td class="bk">CheMeleon</td><td>0.19%</td></tr>
-          <tr><th>SLogP</th><td class="bk">Mordred</td><td>0.18%</td></tr>
-          <tr><th>sa</th><td class="bk">pose-Jazzy</td><td>0.16%</td></tr>
-          <tr><th>chemeleon_002</th><td class="bk">CheMeleon</td><td>0.16%</td></tr>
-          <tr><th>qed</th><td class="bk">RDKit</td><td>0.13%</td></tr>
-          <tr><th>dgtot</th><td class="bk">pose-Jazzy</td><td>0.12%</td></tr>
-          <tr><th>chemeleon_240</th><td class="bk">CheMeleon</td><td>0.12%</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <figcaption>Table 9: Top individual features by per-fold LightGBM gain (share of total gain). This is the gain-based selection, not a SHAP-style attribution.</figcaption>
-    </figure>
-    <h4>Why both?</h4>
-    <p>
-      On their own the two perform almost identically (OOF 0.396 against 0.397). The problem is that the benefit of the selection looks confined to OOF.
-      Compared under matched conditions after the challenge, top500 beats full out-of-fold, 0.3968 against 0.4056, but
-      <strong>the order flips on Test, 0.4327 against 0.4281</strong>
-      (<a href="https://github.com/N283T/pxr-iduction-challenge/pull/233">PR #233</a>).
-      The natural reading is that the per-fold selection is itself what flatters the OOF number.
-    </p>
-    <p>
-      We did not understand that at the time, but keeping both and letting Caruana split the weight almost evenly (0.309 for top500, 0.288 for full) turned out to be insurance against exactly this gap.
-      In fact, a swap that leaned harder on top500 (id56) looked best out-of-fold yet made the public LB worse, 0.4071 → 0.4135.
-    </p>
-    <div class="aside">
-      <p>
-        Re-optimizing the weights against the released AS2 labels puts numbers on the same point (<a href="https://github.com/N283T/pxr-iduction-challenge/issues/222">issue #222</a>, Table&nbsp;10).
-        The 0.31 we actually used sits close to the AS2-optimal 0.33, whereas <strong>optimizing against OOF inflates it to 0.84
-        and degrades AS2 to 0.422</strong>.
-      </p>
-      <figure class="chart-figure" id="tbl-reweight">
-      <div class="table-scroll">
-        <table class="metric-table">
-          <thead><tr><th>Weighting</th><th>top500 weight</th><th>AS2 MAE</th></tr></thead>
-          <tbody>
-            <tr><th>Our weights (as used)</th><td>0.31</td><td>0.405</td></tr>
-            <tr><th>Zero the top500 weight</th><td>0.00</td><td>0.402</td></tr>
-            <tr><th>Optimized on AS2 (oracle)</th><td>0.33</td><td>0.399</td></tr>
-            <tr><th>Optimized on OOF</th><td>0.84</td><td>0.422</td></tr>
-          </tbody>
+        <table class="roster-table">
+          <thead>
+            <tr><th>Alias</th><th>Encoder / features</th><th>Family</th><th class="num">OOF MAE</th><th class="num">Weight</th></tr>
+          </thead>
+          <tbody data-member-rows></tbody>
         </table>
       </div>
-        <figcaption>Table 10: AS2 MAE as the top500 weight changes. This is a post-hoc member-weight study against the AS2 labels, not the Phase 2 submission itself.</figcaption>
-      </figure>
-    </div>
-
-    <h3 id="frozen-embed">5.2 Frozen embeddings (ChemProp, KERMT, MoLFormer, GatedGCN, AttentiveFP)</h3>
-    <p>
-      These five are strategy <span class="strat-ref coral">4</span> rolled out across different backbones.
-      Pretrain an encoder on log2fc, freeze it, and hand the fixed-length vector it produces to TabPFN (<a href="#adapting">Adapting it</a>). Not fine-tuning the encoder on pEC50 was the better choice, as
-      Table&nbsp;4 in that same subsection shows.
-    </p>
-
-    <h4>ChemProp</h4>
-    <p>
-      <a href="https://chemprop.readthedocs.io/en/latest/">ChemProp</a> is the prototype for this recipe and the strongest member of the embedding family.
-      It also does double duty. The same log2fc-predicting ChemProp produces the tabular core's
-      <strong>pred log2fc</strong> columns, and the 256-dimension frozen embedding taken from that D-MPNN is
-      this member. The same signal goes in two ways, once as a sharp prediction and once as a spread-out representation.
-    </p>
-    <p>
-      The pretraining is multi-task, with one regression head per concentration. It runs over all 13,136 compounds,
-      with missing targets masked. Hyperparameters come from an <a href="https://optuna.org/">Optuna</a> search,
-      but the objective is the downstream pEC50 OOF MAE rather than the log2fc loss.
-    </p>
-    <p>
-      What sharpened pred log2fc was <strong>seed averaging</strong>: pretrain with several seeds and average the predictions.
-      Going from 5 to 10 seeds improved the downstream result (top500 OOF MAE 0.399 to 0.397), and the gain tapered off at 15 seeds, so we stopped there.
-    </p>
-    <div class="aside">
-      <p>
-        The OOF numbers in <a href="#adapting">Table&nbsp;4</a> oversold the frozen recipe's margin.
-        ChemProp trained directly on pEC50 is weak out-of-fold at about 0.53, yet on
-        Test it reaches about 0.48, much closer to the frozen embedding member's 0.44.
-        The winner does not change, but OOF exaggerated the size of the gap.
-      </p>
-    </div>
-
-    <h4>Foundation encoders: KERMT &amp; MoLFormer</h4>
-    <p>The same recipe applied to larger pretrained backbones.</p>
-    <ul>
-      <li><strong><a href="https://github.com/NVIDIA-BioNeMo/KERMT">KERMT</a></strong> — graph transformer
-        <ul><li>continued pretraining on log2fc for a 3,200-dimension embedding; second in the embedding family (0.448 / weight 0.111)</li></ul>
-      </li>
-      <li><strong><a href="https://huggingface.co/DeepChem/MoLFormer-c3-1.1B">MoLFormer</a></strong> — SMILES transformer (DeepChem MoLFormer-c3)
-        <ul><li>LoRA pretraining on log2fc, then the frozen 768-dimension [CLS] vector (0.475 / weight 0.040)</li></ul>
-      </li>
-    </ul>
-    <p>
-      Other backbones went through the same recipe and never made the cut. <strong>ChemBERTa</strong> sat around 0.53 out-of-fold, and
-      <strong><a href="https://github.com/deepmodeling/Uni-Mol">UniMol-v2</a></strong> got to about 0.484, close to the members that stayed,
-      but neither passed Caruana's add-value test. Fine-tuning MoLFormer-XL straight to pEC50 was also weak at
-      0.529, the same outcome as with ChemProp.
-    </p>
-
-    <h4>Extra GNNs: GatedGCN &amp; AttentiveFP</h4>
-    <p>
-      The same frozen recipe on two more GNN backbones. Several were tried and these two simply came out best;
-      there is nothing meaningful about the architectures themselves.
-      Alone they are weak (0.474, 0.484) and their weights are tiny (0.017, 0.002).
-    </p>
-    <p>
-      They stay because they are a <strong>buffer</strong>. Take away about 0.02 of weight and the core picks up about 0.1 of it, and as <a href="#ensemble">Section 4</a> shows, the LB gets worse. A small weight does not mean a member is safe to drop.
-    </p>
-
-    <h3 id="boltz-trunk">5.3 Boltz trunk (Boltz-pocket, Boltz-allpairs)</h3>
-    <p>
-      These two use Boltz-2's <strong>trunk</strong>, its internal learned <strong>representation</strong>, and never touch the predicted structure.
-    </p>
-    <p>
-      The original plan was to
-      <a href="https://github.com/jwohlwend/boltz">co-fold</a> PXR (UniProt O75469, 434 residues) with each ligand and
-      read activity off the pose or the affinity score. That did not pan out; it survives only as
-      weak columns inside the tabular core (Table&nbsp;7). So we looked at using it as a representation instead.
-    </p>
-    <p>
-      We pool the trunk's <code>s</code> and <code>z</code> into <strong>1,024 dimensions</strong> per compound
-      and hand that to TabPFN (Figure&nbsp;7). The two members differ only in which residues feed <code>z</code>.
-    </p>
-    <ul>
-      <li><strong>Boltz-pocket</strong> — a fixed 13-residue core pocket crossed with the ligand atoms</li>
-      <li><strong>Boltz-allpairs</strong> — all 434 residues crossed with the ligand atoms</li>
-    </ul>
-    <figure class="chart-figure">
-      <img class="figure-img" src="assets/img/boltz-pooling.svg" alt="Boltz trunk pooling" />
-      <figcaption>Figure 7: How the trunk's <code>s</code> and <code>z</code> come down to 1,024 dimensions. The <code>s</code> blocks (768 dimensions) are the same for both members.</figcaption>
+      <figcaption>Table 6: The nine members of the final ensemble, ordered by Caruana weight. In the tabular core, <code>pred log2fc</code> accounts for about 74% of LightGBM gain.</figcaption>
     </figure>
+
+    <h3 id="boltz-trunk">Using Boltz-2 for its representation, not its structures</h3>
     <p>
-      We tried more than 20 poolings, and <strong>what carried the signal was <code>z</code>, the pair representation</strong> (Figure&nbsp;8).
-      The 128-dimension <code>z</code> alone reaches 0.490, close on the heels of 0.486 for the full vector, while <code>s</code> only gets to 0.507 with 768 dimensions.
-      The relationship between residues and ligand atoms matters more than the shape of the ligand by itself,
-      which fits the fact that Boltz-2's own affinity module is designed around pairs.
-      By contrast, which residues you pool over barely matters: pocket and allpairs land within 0.001 MAE of each other, both about 0.486.
+      The original plan was to co-fold PXR (UniProt O75469) with each ligand and read activity from the structure or the affinity score. Affinity on its own only reached a Test MAE of 0.747. The official wrap-up (<a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Part I</a>) also notes that inactive compounds bind unstably, so naive use of 3D structures tends to add noise.
     </p>
-    <figure class="chart-figure">
-      <div id="chart-boltz-pool" class="chart" style="height:320px"></div>
-      <figcaption>Figure 8: OOF MAE by pooling method. The two bars in a different color are the ones kept in the ensemble. The axis starts at 0.45 so that a tightly packed band stays readable.</figcaption>
+    <p>
+      So I pooled the <strong>Boltz-2 trunk representations (<code>s</code> and <code>z</code>)</strong> into 1,024 dimensions and passed those to TabPFN instead (<a href="#fig-boltz-pool-diag">Figure&nbsp;6</a>). Of more than 20 poolings tried, the residue-by-ligand <strong>pair representation <code>z</code></strong> helped most, and the members reach <strong>OOF MAE 0.486 without <code>log2fc</code></strong> (<a href="#fig-boltz-pool">Figure&nbsp;7</a>).
+    </p>
+    <figure class="chart-figure" id="fig-boltz-pool-diag">
+      <div class="diagram-card is-light">
+        <img class="figure-img" src="assets/img/boltz-pooling.svg" alt="How the Boltz-2 trunk is pooled" />
+      </div>
+      <figcaption>Figure 6: The trunk's <code>s</code> (768 dimensions) and <code>z</code> (256) are pooled into 1,024 dimensions. No diffusion steps are needed, so it is cheap to run. Click to enlarge.</figcaption>
     </figure>
-    <p>
-      The trunk dimensions have no interpretable names, so a non-linear readout helps.
-      On the same vector, TabPFN (0.486) beat LightGBM and an MLP (0.512, 0.538).
-    </p>
-    <p>
-      Step back, and these two are the <strong>only members of the nine that carry no log2fc</strong>.
-      Reaching about 0.486 without the signal every other member rests on is more than we would have guessed,
-      the more so next to the direct MoLFormer-XL fine-tune, which stalled at 0.529.
-    </p>
-    <p>
-      For this target at least, <strong>Boltz-2 was worth more read as a learned representation than used
-      for its predicted structure or affinity</strong>.
-      Pulling out only the trunk, without generating structures or running long diffusion, is cheap enough to apply to large compound sets.
-      There may be something in using it as a <strong>protein-aware feature extractor</strong> rather than
-      a tool for producing poses. This is one target, PXR, so it is too early to claim it generalizes.
-    </p>
+    <figure class="chart-figure" id="fig-boltz-pool">
+      <div class="hbar-card" role="img" aria-label="OOF MAE by Boltz-2 trunk pooling method">
+        <div class="hbar-head"><span>Pooling (dimensions)</span><span>OOF MAE (lower is better)</span></div>
+        <div class="hbar-rows">
+          <div class="hbar-row is-hi">
+            <span class="hbar-label">All 434 residues (allpairs)<small>1,024 dims · in the ensemble</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:25.7%"></div></div>
+            <span class="hbar-val">0.486</span>
+          </div>
+          <div class="hbar-row is-hi">
+            <span class="hbar-label">13-residue core pocket<small>1,024 dims · in the ensemble</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:25.7%"></div></div>
+            <span class="hbar-val">0.486</span>
+          </div>
+          <div class="hbar-row is-teal">
+            <span class="hbar-label">z pair only<small>256 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:27.9%"></div></div>
+            <span class="hbar-val">0.489</span>
+          </div>
+          <div class="hbar-row is-teal">
+            <span class="hbar-label">z mean pooling only<small>128 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:28.6%"></div></div>
+            <span class="hbar-val">0.490</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">s single only<small>768 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:40.7%"></div></div>
+            <span class="hbar-val">0.507</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">Ligand s only<small>384 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:46.4%"></div></div>
+            <span class="hbar-val">0.515</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">Protein s only<small>384 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:59.3%"></div></div>
+            <span class="hbar-val">0.533</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">z max pooling only<small>128 dims</small></span>
+            <div class="hbar-track"><div class="hbar-fill" style="width:90.0%"></div></div>
+            <span class="hbar-val">0.576</span>
+          </div>
+        </div>
+        <div class="hbar-foot"><div class="hbar-foot-axis"><span>0.45</span><span>0.52</span><span>0.59</span></div></div>
+      </div>
+      <figcaption>Figure 7: OOF MAE by pooling method (axis from 0.45 to 0.59). Mean-pooled <code>z</code> alone (128 dimensions) reaches 0.490, close to 0.486 for the full vector.</figcaption>
+    </figure>
   </section>
-  <section id="calibration">
-    <h2>6. Calibration</h2>
-    <p>
-      This started as a diagnosis. Spearman, Kendall and R² were all near the top, and
-      <strong>only MAE and RAE were bad</strong>.
-      The <strong>ordering of which compounds are potent was right; the scale and center of the predicted pEC50 were off</strong>.
-      So instead of adding another member, we corrected the output after the fact with an affine fit.
-    </p>
-    <ul>
-      <li><strong>Build the weights</strong> — a classifier on Morgan fingerprints separates Train from Test, and the
-        density ratio P(test|x) / (1 − P(test|x)) becomes a per-compound weight
-        <ul><li>Clipping to [1/3, 3] is essential; too strong a classifier lets a handful of test-like compounds pull the fit</li></ul>
-      </li>
-      <li><strong>Fit the line</strong> — with those weights, fit an affine map from the 4,140 OOF predictions to the true labels (validated under 5-fold nested CV)
-        <ul><li>The slope is positive, so the ordering survives untouched and only the scale and the center move</li></ul>
-      </li>
-      <li><strong>Apply it to Test</strong> — the same affine map goes straight onto the test predictions
-        <ul><li>The only thing it uses is the <strong>structures</strong> of the test compounds; no label is ever seen</li></ul>
-      </li>
-    </ul>
 
-    <h3 id="calib-gain">How much did it buy? <span class="badge post">post-challenge</span></h3>
+  <section id="postprocess">
+    <h2><span class="num">4</span> Post-processing, and when to stop</h2>
+
+    <h3 id="calibration">What worked: structure-based linear calibration</h3>
     <p>
-      In the submission history the calibration effect and the member improvements are tangled together. So we regenerated
-      raw and calibrated predictions at the final ensemble weights <strong>from one single run</strong> (unblinded Test, 513 compounds, Table&nbsp;11).
+      Spearman and R² ranked near the top while MAE lagged: the ordering was right, but the scale and center were off. I corrected this with a linear fit on the OOF predictions, weighted by the Train / Test density ratio computed from Morgan fingerprints. <strong>It uses only the structures of the Test compounds and never sees a label.</strong>
     </p>
     <figure class="chart-figure" id="tbl-calib">
-    <div class="table-scroll">
-      <table class="roster-table">
-        <thead><tr><th>Metric</th><th class="num">Ensemble only</th><th class="num">+ calibration</th></tr></thead>
-        <tbody data-calib-metrics></tbody>
-      </table>
-    </div>
-      <figcaption>Table 11: Metrics before and after calibration at the final ensemble weights (unblinded Test, 513 compounds). Both columns come from the same single run.</figcaption>
+      <div class="table-scroll">
+        <table class="roster-table">
+          <thead><tr><th>Metric</th><th class="num">Ensemble only</th><th class="num">+ calibration</th></tr></thead>
+          <tbody data-calib-metrics></tbody>
+        </table>
+      </div>
+      <figcaption>Table 7: Before and after calibration (513 Test compounds, checked after the challenge). MAE improves from 0.4209 to 0.4077 with Spearman unchanged.</figcaption>
     </figure>
-    <p>
-      MAE goes <strong>0.4209 → 0.4077</strong> and bias −0.056 → +0.002.
-      <strong>Spearman does not move a digit from 0.8370</strong>. That is what a monotone transform has to do, but it also
-      confirms the fix fits the diagnosis: the ranking was already right.
-      AS1 goes 0.4191 → 0.4076 and AS2 0.4226 → 0.4078, so both splits move the same way.
-    </p>
-    <p>
-      It does not help everywhere, though. The gain sits mostly on the potent side (Figure&nbsp;9).
-    </p>
-    <figure class="chart-figure">
-      <div id="chart-calib-effect" class="chart" style="height:380px"></div>
-      <figcaption>Figure 9: How MAE changes band by band. Calibration gains in the 5-6 and 6+ bands (0.800 → 0.674 above 6) and gives some back in 3-5. That trade points the same way as the challenge's goal of catching strong inducers. Hover a bar for the before and after values.</figcaption>
+    <figure class="chart-figure" id="fig-calib">
+      <div class="hbar-card" role="img" aria-label="Change in MAE from calibration, by pEC50 band">
+        <div class="hbar-head"><span>pEC50 band (count)</span><span>← better / worse → (ΔMAE)</span></div>
+        <div class="hbar-rows">
+          <div class="div-row">
+            <span class="hbar-label">&lt; 3<small>n = 37</small></span>
+            <div class="div-track">
+              <div class="div-zero" style="left:75%"></div>
+              <div class="div-bar good" style="left:58.6%;width:16.4%"></div>
+            </div>
+            <span class="div-meta"><b class="good">−0.031</b><small>1.283 → 1.251</small></span>
+          </div>
+          <div class="div-row">
+            <span class="hbar-label">3–4<small>n = 63</small></span>
+            <div class="div-track">
+              <div class="div-zero" style="left:75%"></div>
+              <div class="div-bar bad" style="left:75%;width:15.9%"></div>
+            </div>
+            <span class="div-meta"><b class="bad">+0.030</b><small>0.477 → 0.507</small></span>
+          </div>
+          <div class="div-row">
+            <span class="hbar-label">4–5<small>n = 158</small></span>
+            <div class="div-track">
+              <div class="div-zero" style="left:75%"></div>
+              <div class="div-bar bad" style="left:75%;width:12.7%"></div>
+            </div>
+            <span class="div-meta"><b class="bad">+0.024</b><small>0.299 → 0.323</small></span>
+          </div>
+          <div class="div-row">
+            <span class="hbar-label">5–6<small>n = 224</small></span>
+            <div class="div-track">
+              <div class="div-zero" style="left:75%"></div>
+              <div class="div-bar good" style="left:57.5%;width:17.5%"></div>
+            </div>
+            <span class="div-meta"><b class="good">−0.033</b><small>0.296 → 0.263</small></span>
+          </div>
+          <div class="div-row">
+            <span class="hbar-label">≥ 6<small>n = 31</small></span>
+            <div class="div-track">
+              <div class="div-zero" style="left:75%"></div>
+              <div class="div-bar good" style="left:8.3%;width:66.7%"></div>
+            </div>
+            <span class="div-meta"><b class="good">−0.126</b><small>0.800 → 0.674</small></span>
+          </div>
+        </div>
+      </div>
+      <figcaption>Figure 8: Change in MAE by pEC50 band (before → after). The gain is on the potent side (5–6 and above 6), where predictions tend to come out too low.</figcaption>
     </figure>
-    <p>
-      The predictions really do spread back out. Against a true standard deviation of 0.996, the raw predictions
-      sit at 0.703 and the calibrated ones at 0.767. The habit of calling potent compounds too weak and weak compounds too
-      potent is pulled back by as much as an affine fit can manage.
-    </p>
-  </section>
 
-  <section id="gates">
-    <h2>7. Gates</h2>
+    <h3 id="phase2">What did not: late tweaks and Phase 2</h3>
     <p>
-      From here on it is <strong>competition craft</strong>, not research. Swap a member, add a gate,
-      submit, keep whatever lowered the error. All of it was done watching the public LB.
-      Figure&nbsp;10 is the last 11 submissions of Phase 1.
+      Almost every small adjustment added on top of calibration backfired. Late in Phase&nbsp;1 I resubmitted the anchor unchanged to avoid overfitting the leaderboard, and that paid off. In the fully blind Phase&nbsp;2 I added retraining on AS1 and an external ChEMBL gate, and against the released labels every one of those changes scored worse than the anchor at 0.4075 (<a href="#fig-phase2">Figure&nbsp;9</a>).
     </p>
-    <figure class="chart-figure">
-      <div id="chart-phase1-run" class="chart" style="height:360px"></div>
-      <figcaption>Figure 10: The last 11 submissions of Phase 1 (public LB, AS1, 253 compounds). Both axes are zoomed to the range the scores actually occupy, so the wobble looks large, but the spread is 0.0064 in MAE and 0.0077 in Spearman. The dashed line is the anchor's level; anything sitting on it changed nothing. The hollow id60 is the same file as id55.</figcaption>
+    <figure class="chart-figure" id="fig-phase2">
+      <div class="hbar-card" role="img" aria-label="AS2 MAE for each Phase 2 change">
+        <div class="hbar-head"><span>Candidate</span><span>AS2 MAE (lower is better)</span></div>
+        <div class="hbar-rows has-ref">
+          <div class="hbar-row is-teal">
+            <span class="hbar-label">Phase 1 anchor<small>id60, submitted as is</small></span>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:50.0%"></div>
+              <div class="hbar-ref" style="left:40.7%"><span class="hbar-ref-tag">1st place 0.4061</span></div>
+            </div>
+            <span class="hbar-val">0.4075</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">+ AS1 retraining blend<small>id61</small></span>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:80.7%"></div>
+              <div class="hbar-ref" style="left:40.7%"></div>
+            </div>
+            <span class="hbar-val">0.4121</span>
+          </div>
+          <div class="hbar-row is-muted">
+            <span class="hbar-label">+ external ChEMBL gate<small>id62</small></span>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:76.7%"></div>
+              <div class="hbar-ref" style="left:40.7%"></div>
+            </div>
+            <span class="hbar-val">0.4115</span>
+          </div>
+          <div class="hbar-row is-hi">
+            <span class="hbar-label">Phase 2 final entry<small>id63, submitted</small></span>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:82.0%"></div>
+              <div class="hbar-ref" style="left:40.7%"></div>
+            </div>
+            <span class="hbar-val">0.4123</span>
+          </div>
+          <div class="hbar-row is-dashed is-teal">
+            <span class="hbar-label">Unsubmitted candidate<small>id55shape, for reference</small></span>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:37.3%"></div>
+              <div class="hbar-ref" style="left:40.7%"></div>
+            </div>
+            <span class="hbar-val">0.4056</span>
+          </div>
+        </div>
+        <div class="hbar-foot"><div class="hbar-foot-axis"><span>0.400</span><span>0.4075</span><span>0.415</span></div></div>
+      </div>
+      <figcaption>Figure 9: Checked against the AS2 labels after the challenge (axis from 0.400 to 0.415). Every Phase&nbsp;2 change is worse than the anchor (0.4075); the submitted entry scored 0.4123.</figcaption>
     </figure>
     <p>
-      The final submission, <strong>id55</strong>, takes the calibrated ensemble (id51) and nudges
-      <strong>only</strong> the compounds that look like potent-46 toward the top500 member.
+      The official wrap-up (<a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Part I</a>) shows that every Tier&nbsp;1 model hit a ceiling on the same activity-cliff compounds. Building something that works and then judging where to stop was harder than stacking up late tweaks with little behind them.
     </p>
-<pre><code>id55 = id51 + 0.35 * soft_gate(nn_tanimoto_to_potent46 &gt;= 0.40)
-             * (seed10_top500 - ens_caruana_bag20)</code></pre>
-    <ul>
-      <li><strong>potent-46</strong> — Test is an analog set built around strong inducers
-        <ul><li>As a sample of that band we took the 46 training compounds with pEC50 ≥ 6 and selectivity of at least 1.5 against the counter assay</li></ul>
-      </li>
-      <li><strong>gate</strong> — for each test compound, measure the Morgan nearest-neighbor Tanimoto to potent-46 and open only for the close ones
-        <ul>
-          <li>0 below 0.40, 1 at 0.55 and above, linear in between</li>
-          <li>A hard threshold makes the predictions jump at the boundary</li>
-        </ul>
-      </li>
-      <li><strong>How far to nudge</strong> — add 0.35 of the difference between the top500 member and the plain blend
-        <ul><li>It adds rather than replaces, so a compound whose gate is closed stays exactly at id51</li></ul>
-      </li>
-    </ul>
-    <p>
-      We kept trying after id55 (an Optuna-tuned member swap, id56; a looser potent gate, id57;
-      rank versions of the gate, id58 and id59), and none of them beat it, so we resubmitted
-      the identical file as id60 and closed out Phase 1. That is our final entry.
-    </p>
-    <p>
-      Nothing we added fixed the <strong>tail</strong>. The pEC50 ≥ 6 band comes out
-      systematically low, with a bias of about −0.8 over that interval. It shrinks toward the mean by
-      nearly a full log unit, and a global calibration does not reach that far.
-      We tried lifting the band outright, and descriptor gates (log2fc, ring count, family gap), but
-      on the public LB none of them separated from noise. It is the one problem Phase 1 left standing.
-    </p>
-  </section>
-  <section id="phase2">
-    <h2>8. Phase 1 &rarr; Phase 2</h2>
-    <p>
-      We ended Phase 1 by giving up on chasing the LB and resubmitting the anchor unchanged.
-      It looked timid at the time, but the blinded final scoring put us <strong>4th of 95</strong>.
-      Not overfitting the public LB was one of the better calls of Phase 1.
-    </p>
-    <p>
-      Phase 2 ran fully blind, with no public LB to steer by.
-      Checked against the answer key, <strong>every change we made moved the predictions the wrong way</strong> (Figure&nbsp;11).
-    </p>
-    <figure class="chart-figure">
-      <div id="chart-phase2-as2" class="chart" style="height:340px"></div>
-      <figcaption>Figure 11: AS2 MAE measured against the unblinded labels. From the Phase 1 anchor at 0.4075, the submitted id63 degrades to 0.4123. The dashed line is the winning score, 0.4061. At the far right, id55shape is a candidate we built but never submitted.</figcaption>
-    </figure>
-    <p>Phase 2 came down to three moves.</p>
-    <ul>
-      <li><strong>Retraining on the AS1 labels</strong> — we added the released AS1 to the training data,
-        retrained top500, and blended its predictions into the anchor at 0.45.
-        <ul><li>Adding AS1 did not improve AS2 for most members, so the blend imported error and nothing else</li></ul>
-      </li>
-      <li><strong>A high-activity gate</strong> — a pairrank ranking model built from external <a href="https://www.ebi.ac.uk/chembl/">ChEMBL</a> and public PXR activity data,
-        following the design of Boltz-2's affinity head, which itself trains on pairs.
-        <ul>
-          <li>Detection was good, AUC around 0.88</li>
-          <li>Knowing <em>which</em> compounds to move says nothing about <em>how far</em> to move them</li>
-          <li>Getting the magnitude wrong cost more than the ranking gained</li>
-        </ul>
-      </li>
-      <li><strong>Leaving the low-activity side alone</strong> — we judged that getting it wrong there would be expensive
-        <ul><li>It turned out to be the right call</li></ul>
-      </li>
-    </ul>
-    <p>
-      That does not mean we should simply have left everything alone. The candidate we did not submit,
-      <code>id55shape_t10top500_t40_soft_g35</code>, reaches <strong>0.4056</strong> on AS2,
-      under the winning 0.4061. It moved too many values and failed our own preflight check, so we benched it.
-      Line the three up: id60, which moves nothing, is 0.4075; id55shape, which moves a lot, is 0.4056;
-      id63, in between, is 0.4123. <strong>The worst was the half-measure</strong>.
-      With no LB, though, there was no way at submission time to tell which bet was the right one.
-      That is what makes a blind competition hard.
-    </p>
-    <div class="aside">
-      <p>
-        In the full post-competition answer check
-        (<a href="https://github.com/N283T/pxr-iduction-challenge/issues/222">issue #222</a>),
-        an anchor-residual stacker built without ever looking at the LB lands around <strong>0.405</strong> over the whole Test,
-        ahead of the importance calibration ensemble (0.407) and of everything we submitted in Phase 2.
-        Past a certain point, the machinery we added was costing more than it bought.
-      </p>
-    </div>
   </section>
 
   <section id="conclusion">
-    <h2>9. Conclusion</h2>
+    <h2><span class="num">5</span> Conclusion</h2>
+    <ol>
+      <li><strong>MFL × TFM</strong><br />Turning a cheap primary screen (<code>log2fc</code>) into predicted values and frozen embeddings, then reading them with TabPFN, accounts for most of the accuracy.</li>
+      <li><strong>Boltz-2 as a representation</strong><br />The trunk's pair representation, unlike the predicted structure, gives competitive features even without <code>log2fc</code>.</li>
+      <li><strong>One person with AI agents</strong><br />With a well-prepared environment for AI agents, one home gaming PC was enough to compete with company teams.</li>
+    </ol>
+
+    <h3>Working alone with AI agents</h3>
     <p>
-      On the task of predicting pEC50 from SMILES, we finished <strong>4th of 95 teams</strong>.
-      Three things worked technically. The fourth was not chasing any of it further.
-    </p>
-    <ul>
-      <li><strong>Transfer learning</strong> — make up for a small Train set with abundant log2fc
-        <ul>
-          <li>pred log2fc, which exists for every compound, beats the raw labels</li>
-          <li>The embedding of a frozen encoder, not a direct fine-tune</li>
-        </ul>
-      </li>
-      <li><strong>TabPFN as readout</strong> — however differently the features are built,
-        all nine members are read out by TabPFN
-        <ul><li>Fixing the readout let us compare representations against each other directly</li></ul>
-      </li>
-      <li><strong>Calibration</strong> — correcting the output afterwards did more than adding members
-        <ul>
-          <li>The correction is fit on OOF predictions against the true labels</li>
-          <li>Test enters the weighting through structure alone, never through labels</li>
-        </ul>
-      </li>
-      <li><strong>Knowing when to stop</strong> — the decision of whether to move at all
-        <ul>
-          <li>Not moving was the right call in Phase 1</li>
-          <li>Moving backfired in Phase 2</li>
-        </ul>
-      </li>
-    </ul>
-    <p>
-      On a personal note, this was my first competition, and 4th of 95 is better than I expected going in.
-      Two things stick with me. One is how heavily I leaned on AI coding agents and ChatGPT
-      throughout, for literature search, for code, and as a sounding board, and how much I got out of
-      that workflow; I want to write about it properly in a separate post. The other is that all of this ran on a single home gaming PC, and that I did it alone. Reaching Tier 1 out of 95 teams from that setup
-      surprised me, and I am a little proud of it.
+      This was my first competition, and <strong>Claude Code / Codex and ChatGPT Deep Research</strong> are a big reason I could keep at it alone for three months. I did not simply hand the work over. I set up pixi, PostgreSQL and GitHub Issues / PRs so the agents would not lose their way, and when I got stuck I gave Deep Research the full context of the conversation and had it dig through the literature. That is how I found Buterez et&nbsp;al.
     </p>
     <p>
-      Finally, thanks to the <a href="https://openadmet.org/">OpenADMET</a> team for running the PXR Induction Challenge.
-      The task was well designed and genuinely worth working on, and the guidance and support were thoughtful from start to finish.
-      Releasing the data and the unblinded labels afterwards is what made the post-hoc checks and the
-      answer-checking in this report possible. Thank you.
+      Finally, thank you to the <a href="https://openadmet.org/">OpenADMET</a> team for a practical, well-designed task, careful organization, and releasing the labels afterwards.
     </p>
+  </section>
+
+  <section id="references">
+    <h2>References</h2>
+    <ol>
+      <li>Buterez, D. et al. <a href="https://www.nature.com/articles/s41467-024-45566-8">Transfer learning with graph neural networks for improved molecular property prediction in the multi-fidelity setting</a>. <em>Nature Communications</em> (2024). DOI: <a href="https://doi.org/10.1038/s41467-024-45566-8">10.1038/s41467-024-45566-8</a></li>
+      <li>Hollmann, N. et al. <a href="https://github.com/PriorLabs/tabpfn">Accurate predictions on small data with a tabular foundation model (TabPFN)</a>. <em>Nature</em>, 637, 319–326 (2025).</li>
+      <li>OpenADMET. <a href="https://openadmet.ghost.io/are-tabular-foundation-models-all-you-need/">Are Tabular Foundation Models All You Need?</a> OpenADMET Blog (2026).</li>
+      <li>Castellanos, M., Swain, J., &amp; MacDermott-Opeskin, H. <a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">Don’t Look Back in Error: What we learned predicting PXR induction (Part I)</a>. OpenADMET Blog (2026). DOI: <a href="https://doi.org/10.5281/zenodo.22103683">10.5281/zenodo.22103683</a></li>
+      <li>Heid, E. et al. <a href="https://chemprop.readthedocs.io/en/latest/">Chemprop: A Machine Learning Package for Chemical Property Prediction</a>. <em>J. Chem. Inf. Model.</em>, 64, 9–17 (2024).</li>
+      <li>Burns, J. W. et al. <a href="https://github.com/JacksonBurns/chemeleon">CheMeleon: Foundation Model for Molecular Property Prediction</a> (2025).</li>
+      <li>Passaro, S. et al. <a href="https://github.com/jwohlwend/boltz">Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction</a>. <em>bioRxiv</em> (2025). DOI: <a href="https://doi.org/10.1101/2025.06.14.659707">10.1101/2025.06.14.659707</a></li>
+      <li>Caruana, R. et al. <a href="https://dl.acm.org/doi/10.1145/1015330.1015432">Ensemble Selection from Libraries of Models</a>. <em>ICML</em> (2004).</li>
+    </ol>
   </section>
 
   <section id="links">
     <h2>Reproducibility and links</h2>
     <ul>
-      <li>This report in Markdown: <a href="https://github.com/N283T/openadmet-pxr-model-report/blob/main/MODEL_REPORT.md">MODEL_REPORT.md</a></li>
-      <li>Talk slides (42-slide HTML deck, in Japanese): <a href="slides/">slide deck</a></li>
-      <li>Working repository (code, feature pipeline, day-by-day logs): <a href="https://github.com/N283T/pxr-iduction-challenge">N283T/pxr-iduction-challenge</a></li>
-      <li>Phase 1 research log: <a href="https://github.com/N283T/pxr-iduction-challenge/issues/100">issue #100</a></li>
-      <li>Phase 2 research log: <a href="https://github.com/N283T/pxr-iduction-challenge/issues/208">issue #208</a></li>
-      <li>Post-competition AS2 answer-check log: <a href="https://github.com/N283T/pxr-iduction-challenge/issues/222">issue #222</a></li>
-      <li>Challenge page: <a href="https://huggingface.co/spaces/openadmet/pxr-challenge">openadmet/pxr-challenge</a></li>
-      <li>Data: <a href="https://huggingface.co/datasets/openadmet/pxr-challenge-train-test">openadmet/pxr-challenge-train-test</a></li>
-      <li>Licences for the bundled libraries and fonts: <a href="https://github.com/N283T/openadmet-pxr-model-report/tree/main/docs/assets/vendor/LICENSES">report</a> / <a href="https://github.com/N283T/openadmet-pxr-model-report/tree/main/docs/slides/assets/vendor/LICENSES">deck</a></li>
+      <li>Talk slides (HTML, 42 slides, in Japanese): <a href="slides/">slide deck</a></li>
+      <li>Longer version of this report, with every member and experiment: <a href="https://github.com/N283T/openadmet-pxr-model-report/blob/main/MODEL_REPORT.md">MODEL_REPORT.md</a></li>
+      <li>Working repository (code, pipeline, logs): <a href="https://github.com/N283T/pxr-iduction-challenge">N283T/pxr-iduction-challenge</a></li>
+      <li>Research logs (GitHub Issues): <a href="https://github.com/N283T/pxr-iduction-challenge/issues/100">Phase 1 (#100)</a> / <a href="https://github.com/N283T/pxr-iduction-challenge/issues/208">Phase 2 (#208)</a> / <a href="https://github.com/N283T/pxr-iduction-challenge/issues/222">AS2 answer check (#222)</a></li>
+      <li>Challenge page and data: <a href="https://huggingface.co/spaces/openadmet/pxr-challenge">openadmet/pxr-challenge</a> / <a href="https://huggingface.co/datasets/openadmet/pxr-challenge-train-test">dataset</a></li>
+      <li>OpenADMET blog: <a href="https://openadmet.ghost.io/dont-look-back-in-error-what-we-learned-predicting-pxr-induction-part-i/">technical wrap-up (Part I)</a> / <a href="https://openadmet.ghost.io/are-tabular-foundation-models-all-you-need/">Are Tabular Foundation Models All You Need?</a></li>
+      <li>Licences for bundled software: <a href="https://github.com/N283T/openadmet-pxr-model-report/tree/main/docs/assets/vendor/LICENSES">report</a> / <a href="https://github.com/N283T/openadmet-pxr-model-report/tree/main/docs/slides/assets/vendor/LICENSES">slides</a></li>
     </ul>
   </section>
 </main>
@@ -959,8 +692,7 @@
 <script src="assets/vendor/echarts.min.js"></script>
 <script src="assets/js/charts.js"></script>
 <script>
-  // Header menu, a disclosure: the panel holds plain in-page links, so no menu
-  // roles — they would promise arrow-key navigation this does not implement.
+  // Header menu, a disclosure
   (function () {
     var btn = document.getElementById("nav-toggle");
     var menu = document.getElementById("nav-menu");
@@ -972,14 +704,8 @@
       menu.hidden = false;
       btn.setAttribute("aria-expanded", "true");
       document.addEventListener("keydown", onKey);
-      // Capture phase, so a click anywhere dismisses before that click acts on
-      // its own target. Registering here cannot catch the opening click: its
-      // own capture pass through document is already over.
       document.addEventListener("click", onOutside, true);
     }
-    // refocus asks for the button back, but only if focus is still ours to
-    // move: Escape listens on the whole document, and a reader who tabbed out
-    // of the panel should not be yanked back to the header by it.
     function close(refocus) {
       var held = menu.contains(document.activeElement) || document.activeElement === btn;
       menu.hidden = true;
@@ -989,23 +715,10 @@
       if (refocus && held) btn.focus();
     }
     btn.addEventListener("click", function () { if (isOpen()) close(true); else open(); });
-    // Any link, the Top one included — all of them leave the panel behind.
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) close(false); });
   })();
 
-  // Scroll-spy driving both maps of the page: the header menu and the
-  // .section-nav rail. OFFSET is the fold line under the sticky header — a
-  // heading counts as current once its top crosses it. It reads --header-h,
-  // the same custom property the CSS sizes the bar and every jump offset
-  // from, so changing the header height cannot leave this behind.
-  // currentId() stops at the first target still below the line, which assumes
-  // targets stays in document order; both maps list the page in order, and
-  // reordering either would break the spy.
-  //
-  // Targets are two deep: sections and the sub-headings inside them. The menu
-  // lists every sub-heading at once, while the rail shows only the ones
-  // belonging to the section you are in — it is fixed and would otherwise run
-  // past the bottom of the window.
+  // Scroll-spy driving both maps of the page
   (function () {
     var OFFSET = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 68) + 52;
     var links = [].slice.call(document.querySelectorAll(".nm-link[data-sn], .sn-link[data-sn]"));
@@ -1019,7 +732,6 @@
       if (!el || seen[id]) return;
       seen[id] = true;
       targets.push(el);
-      // A sub-heading lives inside its section; a section is its own parent.
       var sec = el.closest("section[id]");
       parentOf[id] = sec && sec.id !== id ? sec.id : id;
     });
@@ -1050,9 +762,6 @@
         if (!el) return;
         e.preventDefault();
         setActive(l.getAttribute("data-sn"));
-        // preventDefault costs us the fragment's focus move, and the header
-        // menu hides itself right after, which would drop focus to <body> and
-        // restart tabbing at the top of the document. Hand it to the section.
         el.setAttribute("tabindex", "-1");
         el.focus({ preventScroll: true });
         el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -1068,6 +777,68 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     setActive(currentId());
+  })();
+
+  // Click-to-zoom lightbox for diagram cards (SVG and images)
+  (function () {
+    var cards = [].slice.call(document.querySelectorAll(".diagram-card"));
+    if (!cards.length) return;
+    var lb = document.createElement("div");
+    lb.className = "lightbox";
+    lb.hidden = true;
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "Enlarged figure");
+    lb.innerHTML =
+      '<button type="button" class="lightbox-close" aria-label="Close">×</button>' +
+      '<div class="lightbox-inner"></div>';
+    document.body.appendChild(lb);
+    var inner = lb.querySelector(".lightbox-inner");
+    var closeBtn = lb.querySelector(".lightbox-close");
+    var lastFocus = null;
+
+    function openCard(card) {
+      lastFocus = card;
+      inner.innerHTML = "";
+      inner.classList.toggle("is-light", card.classList.contains("is-light"));
+      var img = card.querySelector("img");
+      var svg = card.querySelector("svg");
+      if (img) {
+        var copy = document.createElement("img");
+        copy.src = img.src;
+        copy.alt = img.alt || "";
+        inner.appendChild(copy);
+      } else if (svg) {
+        var clone = svg.cloneNode(true);
+        inner.appendChild(clone);
+      }
+      lb.hidden = false;
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+    function close() {
+      if (lb.hidden) return;
+      lb.hidden = true;
+      document.body.style.overflow = "";
+      inner.innerHTML = "";
+      if (lastFocus) lastFocus.focus();
+    }
+    closeBtn.addEventListener("click", close);
+    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (!lb.hidden && (e.key === "Escape" || e.key === "Esc")) close();
+    });
+
+    cards.forEach(function (card) {
+      card.classList.add("is-zoomable");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Enlarge figure");
+      card.addEventListener("click", function () { openCard(card); });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(card); }
+      });
+    });
   })();
 </script>
 </body>
