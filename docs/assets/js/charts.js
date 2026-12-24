@@ -564,27 +564,33 @@
     return [[xmin, slope * xmin + b], [xmax, slope * xmax + b]];
   }
 
-  // Feature-vs-pEC50 small-multiples (Strategy section).
+  // Feature-vs-pEC50 small multiples. All four panels share both axes, so the
+  // clouds can be compared by eye; observed is blue, predicted coral.
   function optFeatPanel(feat, p) {
+    var predicted = /^Predicted/.test(feat.label);
+    var axis = axisStyle(p);
+    axis.axisLine = { show: false };
+    axis.axisTick = { show: false };
     return {
+      animation: false,
       textStyle: { color: p.ink, fontFamily: p.font },
-      title: { text: feat.label, left: 14, top: 8,
-        textStyle: { color: p.ink, fontSize: 15, fontWeight: 700, fontFamily: p.font } },
-      graphic: [{ type: "text", left: 19, top: 32,
-        style: { text: "Pearson r = " + feat.r + "   n = " + feat.n.toLocaleString(),
-          fill: p.muted, font: "14px " + p.font } }],
-      grid: { left: 52, right: 14, top: 64, bottom: 50 },
+      title: { text: feat.label, left: 46, top: 0,
+        subtext: "r = " + feat.r.toFixed(2) + "   n = " + feat.n.toLocaleString(),
+        itemGap: 6, padding: 0,
+        textStyle: { color: p.ink, fontSize: 17, fontWeight: 700, fontFamily: p.font },
+        subtextStyle: { color: p.muted, fontSize: 15, fontFamily: p.font } },
+      grid: { left: 46, right: 8, top: 58, bottom: 28 },
       tooltip: { show: false },
-      xAxis: Object.assign({ type: "value", scale: true, name: feat.label,
-        nameLocation: "middle", nameGap: 26, nameTextStyle: { color: p.muted, fontSize: 14 } }, axisStyle(p)),
-      yAxis: Object.assign({ type: "value", scale: true, name: "pEC50",
-        nameLocation: "middle", nameRotate: 90, nameGap: 34,
-        nameTextStyle: { color: p.muted, fontSize: 14 } }, axisStyle(p)),
+      xAxis: Object.assign({ type: "value", min: -2, max: 5, interval: 1 }, axis,
+        { splitLine: { show: false } }),
+      yAxis: Object.assign({ type: "value", min: 1, max: 8, interval: 1,
+        name: "pEC50", nameLocation: "middle", nameRotate: 90, nameGap: 26 }, axis,
+        { nameTextStyle: { color: p.muted, fontSize: 14 } }),
       series: [
-        { type: "scatter", data: feat.points, symbolSize: 4,
-          itemStyle: { color: p.blue, opacity: 0.32 }, z: 2 },
-        { type: "line", data: linfit(feat.points), showSymbol: false, silent: true,
-          lineStyle: { color: p.coral, width: 2 }, z: 3 },
+        { type: "scatter", data: feat.points, symbolSize: 4.5, silent: true,
+          itemStyle: { color: predicted ? p.coral : p.blue, opacity: 0.35 }, z: 2 },
+        { type: "line", data: linfit(feat.points), showSymbol: false, silent: true, clip: true,
+          lineStyle: { color: p.ink, width: 2 }, z: 3 },
       ],
     };
   }

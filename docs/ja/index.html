@@ -430,10 +430,36 @@
       <strong>Caruana forward selection</strong>（UMAP クラスタ分割 CV）で統合した構成です（<a href="#fig-overview">Figure&nbsp;5</a>・<a href="#tbl-members">Table&nbsp;6</a>）。
     </p>
     <figure class="chart-figure" id="fig-overview">
-      <div class="diagram-card is-light">
-        <img class="figure-img" src="../assets/img/model-overview.svg" alt="3 系統・9 メンバーのアンサンブル構成図" />
+      <div class="flow" role="group" aria-label="3 系統の特徴量を 9 個の TabPFN で読み、Caruana の重みで平均して pEC50 を予測する流れ">
+        <div class="flow-lanes">
+          <div class="flow-lane fam-tabular">
+            <p class="flow-name">Tabular core<span>2 モデル</span></p>
+            <p>記述子・Boltz-2 指標<br /><strong>+ pred log2fc</strong></p><i class="flow-arrow"></i><p>全 2,103 列<br />上位 500 列</p>
+          </div>
+          <div class="flow-lane fam-embed">
+            <p class="flow-name">Frozen embeds<span>5 モデル</span></p>
+            <p><strong>log2fc</strong> で事前学習し、<br />encoder を凍結</p><i class="flow-arrow"></i><p>ChemProp · KERMT<br />MoLFormer · GatedGCN<br />AttentiveFP</p>
+          </div>
+          <div class="flow-lane fam-structural">
+            <p class="flow-name">Boltz-2 trunk<span>2 モデル</span></p>
+            <p>PXR 配列 + リガンド</p><i class="flow-arrow"></i><p>内部表現 s · z<br />pocket / allpairs</p>
+          </div>
+        </div>
+        <i class="flow-arrow"></i>
+        <div class="flow-model"><b>TabPFN</b><span>9 モデル共通</span></div>
+        <i class="flow-arrow"></i>
+        <div class="flow-weights">
+          <p>Caruana<br />の重み</p>
+          <div class="flow-bar">
+            <div class="fam-tabular" style="flex-grow:60"><b>0.60</b></div>
+            <div class="fam-embed" style="flex-grow:32"><b>0.32</b></div>
+            <div class="fam-structural" style="flex-grow:8"><b>0.08</b></div>
+          </div>
+        </div>
+        <i class="flow-arrow"></i>
+        <div class="flow-out"><b>pEC50</b><span>予測値</span></div>
       </div>
-      <figcaption>Figure 5: システム全体像。3 系統で表現を作り、すべて TabPFN で readout。クリックで拡大。</figcaption>
+      <figcaption>Figure 5: システム全体像。3 系統で表現を作り、すべて TabPFN で readout。棒の長さは系統ごとの Caruana 重みの合計。</figcaption>
     </figure>
     <dl class="defs">
       <div><dt class="fam-tabular">Tabular core（2）</dt><dd>Mordred・CheMeleon・RDKit・Boltz-2 に <code>pred log2fc</code> を足した約 2,103 次元（全列版と上位 500 列版）。</dd></div>
@@ -462,15 +488,33 @@
       20 通り以上試した結果、残基×リガンドの<strong>ペア表現 <code>z</code></strong> が最も効き、<strong><code>log2fc</code> なしで OOF MAE 0.486</strong> に到達しています（<a href="#fig-boltz-pool">Figure&nbsp;7</a>）。
     </p>
     <figure class="chart-figure" id="fig-boltz-pool-diag">
-      <div class="diagram-card is-light">
-        <img class="figure-img" src="../assets/img/boltz-pooling.svg" alt="Boltz-2 trunk のプーリング構成図" />
+      <div class="pool" role="group" aria-label="Boltz-2 trunk の s と z を平均・最大でプーリングし、1,024 次元のベクトルにつなげる図">
+        <div class="pool-part is-s">
+          <p class="pool-title"><code>s</code> 単体表現（各 384 次元）</p>
+          <div class="pool-pair">
+            <div class="pool-src">タンパク質<svg class="pool-strip" viewBox="0 0 225 16" aria-hidden="true"><path class="c-prot" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM95 0h16v16h-16zM114 0h16v16h-16zM133 0h16v16h-16zM152 0h16v16h-16zM171 0h16v16h-16zM190 0h16v16h-16zM209 0h16v16h-16z"/></svg></div>
+            <div class="pool-src">リガンド<svg class="pool-strip" viewBox="0 0 225 16" aria-hidden="true"><path class="c-lig" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM95 0h16v16h-16zM114 0h16v16h-16zM133 0h16v16h-16zM152 0h16v16h-16zM171 0h16v16h-16zM190 0h16v16h-16zM209 0h16v16h-16z"/></svg></div>
+          </div>
+          <div class="pool-pair pool-op"><span><i class="flow-arrow"></i>平均</span><span><i class="flow-arrow"></i>平均</span></div>
+          <div class="pool-pair pool-vec"><div class="c-prot">タンパク質<b>384</b></div><div class="c-lig">リガンド<b>384</b></div></div>
+        </div>
+        <div class="pool-part is-z">
+          <p class="pool-title"><code>z</code> ペア表現（各 128 次元）</p>
+          <div class="pool-pair">
+            <div class="pool-src">pocket<small>13 残基</small><svg viewBox="0 0 92 92" aria-hidden="true"><path class="off" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM0 38h16v16h-16zM19 38h16v16h-16zM38 38h16v16h-16zM57 38h16v16h-16zM76 38h16v16h-16zM0 76h16v16h-16zM19 76h16v16h-16zM38 76h16v16h-16zM57 76h16v16h-16zM76 76h16v16h-16z"/><path class="c-pair" d="M0 19h16v16h-16zM19 19h16v16h-16zM38 19h16v16h-16zM57 19h16v16h-16zM76 19h16v16h-16zM0 57h16v16h-16zM19 57h16v16h-16zM38 57h16v16h-16zM57 57h16v16h-16zM76 57h16v16h-16z"/></svg></div>
+            <div class="pool-src">allpairs<small>434 残基</small><svg viewBox="0 0 92 92" aria-hidden="true"><path class="c-pair" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM0 19h16v16h-16zM19 19h16v16h-16zM38 19h16v16h-16zM57 19h16v16h-16zM76 19h16v16h-16zM0 38h16v16h-16zM19 38h16v16h-16zM38 38h16v16h-16zM57 38h16v16h-16zM76 38h16v16h-16zM0 57h16v16h-16zM19 57h16v16h-16zM38 57h16v16h-16zM57 57h16v16h-16zM76 57h16v16h-16zM0 76h16v16h-16zM19 76h16v16h-16zM38 76h16v16h-16zM57 76h16v16h-16zM76 76h16v16h-16z"/></svg></div>
+          </div>
+          <div class="pool-op"><span><i class="flow-arrow"></i>平均・最大</span></div>
+          <div class="pool-pair pool-vec"><div class="c-pair">z 平均<b>128</b></div><div class="c-pair is-max">z 最大<b>128</b></div></div>
+        </div>
       </div>
-      <figcaption>Figure 6: trunk の <code>s</code>（768 次元）と <code>z</code>（256 次元）を 1,024 次元に集約。拡散ステップ不要で軽量。クリックで拡大。</figcaption>
+      <p class="pool-sum">合計 <strong>1,024 次元</strong>を TabPFN へ。pocket と allpairs の違いは、<code>z</code> で平均・最大をとる残基の範囲だけ。</p>
+      <figcaption>Figure 6: trunk の <code>s</code>（768 次元）と <code>z</code>（256 次元）を 1,024 次元に集約。拡散ステップ不要で軽量。</figcaption>
     </figure>
     <figure class="chart-figure" id="fig-boltz-pool">
       <div class="hbar-card" role="img" aria-label="Boltz-2 trunk のプーリング方法別 OOF MAE">
         <div class="hbar-head"><span>プーリング方法（次元数）</span><span>OOF MAE（小さいほど良い）</span></div>
-        <div class="hbar-rows">
+        <div class="hbar-rows is-dots">
           <div class="hbar-row is-hi">
             <span class="hbar-label">全 434 残基 (allpairs)<small>1,024 次元 · アンサンブル採用</small></span>
             <div class="hbar-track"><div class="hbar-fill" style="width:25.7%"></div></div>
@@ -593,7 +637,7 @@
     <figure class="chart-figure" id="fig-phase2">
       <div class="hbar-card" role="img" aria-label="Phase 2 の変更に対する AS2 MAE 比較">
         <div class="hbar-head"><span>モデル候補</span><span>AS2 MAE（小さいほど良い）</span></div>
-        <div class="hbar-rows has-ref">
+        <div class="hbar-rows is-dots has-ref">
           <div class="hbar-row is-teal">
             <span class="hbar-label">Phase 1 anchor<small>id60（そのまま提出）</small></span>
             <div class="hbar-track">
@@ -812,7 +856,6 @@
     function openCard(card) {
       lastFocus = card;
       inner.innerHTML = "";
-      inner.classList.toggle("is-light", card.classList.contains("is-light"));
       var img = card.querySelector("img");
       var svg = card.querySelector("svg");
       if (img) {
