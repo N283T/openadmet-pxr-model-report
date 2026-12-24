@@ -425,10 +425,36 @@
       The final model has <strong>nine members in three families</strong> that differ in how their features are built. <strong>TabPFN</strong> reads out every one, and <strong>Caruana forward selection</strong> (under UMAP cluster-split CV) combines them (<a href="#fig-overview">Figure&nbsp;5</a>, <a href="#tbl-members">Table&nbsp;6</a>).
     </p>
     <figure class="chart-figure" id="fig-overview">
-      <div class="diagram-card is-light">
-        <img class="figure-img" src="assets/img/model-overview.svg" alt="Overview of the ensemble: three families, nine members" />
+      <div class="flow" role="group" aria-label="Three families of features are read by nine TabPFN models, then averaged with Caruana weights to predict pEC50">
+        <div class="flow-lanes">
+          <div class="flow-lane fam-tabular">
+            <p class="flow-name">Tabular core<span>2 models</span></p>
+            <p>Descriptors, Boltz-2<br /><strong>+ pred log2fc</strong></p><i class="flow-arrow"></i><p>All 2,103 columns<br />Top 500 columns</p>
+          </div>
+          <div class="flow-lane fam-embed">
+            <p class="flow-name">Frozen embeds<span>5 models</span></p>
+            <p>Pretrained on <strong>log2fc</strong>,<br />then frozen</p><i class="flow-arrow"></i><p>ChemProp · KERMT<br />MoLFormer · GatedGCN<br />AttentiveFP</p>
+          </div>
+          <div class="flow-lane fam-structural">
+            <p class="flow-name">Boltz-2 trunk<span>2 models</span></p>
+            <p>PXR sequence<br />+ ligand</p><i class="flow-arrow"></i><p>Internal s · z<br />pocket / allpairs</p>
+          </div>
+        </div>
+        <i class="flow-arrow"></i>
+        <div class="flow-model"><b>TabPFN</b><span>all nine models</span></div>
+        <i class="flow-arrow"></i>
+        <div class="flow-weights">
+          <p>Caruana<br />weight</p>
+          <div class="flow-bar">
+            <div class="fam-tabular" style="flex-grow:60"><b>0.60</b></div>
+            <div class="fam-embed" style="flex-grow:32"><b>0.32</b></div>
+            <div class="fam-structural" style="flex-grow:8"><b>0.08</b></div>
+          </div>
+        </div>
+        <i class="flow-arrow"></i>
+        <div class="flow-out"><b>pEC50</b><span>prediction</span></div>
       </div>
-      <figcaption>Figure 5: The whole system. Three families build the features, and TabPFN reads out all of them. Click to enlarge.</figcaption>
+      <figcaption>Figure 5: The whole system. Three families build the features, and TabPFN reads out all of them. Bar lengths are the summed Caruana weights of each family.</figcaption>
     </figure>
     <dl class="defs">
       <div><dt class="fam-tabular">Tabular core (2)</dt><dd>Mordred, CheMeleon, RDKit and Boltz-2 features plus <code>pred log2fc</code>, about 2,103 dimensions. One member uses every column, the other the top 500.</dd></div>
@@ -455,15 +481,33 @@
       So I pooled the <strong>Boltz-2 trunk representations (<code>s</code> and <code>z</code>)</strong> into 1,024 dimensions and passed those to TabPFN instead (<a href="#fig-boltz-pool-diag">Figure&nbsp;6</a>). Of more than 20 poolings tried, the residue-by-ligand <strong>pair representation <code>z</code></strong> helped most, and the members reach <strong>OOF MAE 0.486 without <code>log2fc</code></strong> (<a href="#fig-boltz-pool">Figure&nbsp;7</a>).
     </p>
     <figure class="chart-figure" id="fig-boltz-pool-diag">
-      <div class="diagram-card is-light">
-        <img class="figure-img" src="assets/img/boltz-pooling.svg" alt="How the Boltz-2 trunk is pooled" />
+      <div class="pool" role="group" aria-label="The Boltz-2 trunk s and z are mean- and max-pooled and joined into a 1,024-dimension vector">
+        <div class="pool-part is-s">
+          <p class="pool-title"><code>s</code> Single representation (384 dims each)</p>
+          <div class="pool-pair">
+            <div class="pool-src">Protein<svg class="pool-strip" viewBox="0 0 225 16" aria-hidden="true"><path class="c-prot" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM95 0h16v16h-16zM114 0h16v16h-16zM133 0h16v16h-16zM152 0h16v16h-16zM171 0h16v16h-16zM190 0h16v16h-16zM209 0h16v16h-16z"/></svg></div>
+            <div class="pool-src">Ligand<svg class="pool-strip" viewBox="0 0 225 16" aria-hidden="true"><path class="c-lig" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM95 0h16v16h-16zM114 0h16v16h-16zM133 0h16v16h-16zM152 0h16v16h-16zM171 0h16v16h-16zM190 0h16v16h-16zM209 0h16v16h-16z"/></svg></div>
+          </div>
+          <div class="pool-pair pool-op"><span><i class="flow-arrow"></i>mean</span><span><i class="flow-arrow"></i>mean</span></div>
+          <div class="pool-pair pool-vec"><div class="c-prot">Protein<b>384</b></div><div class="c-lig">Ligand<b>384</b></div></div>
+        </div>
+        <div class="pool-part is-z">
+          <p class="pool-title"><code>z</code> Pairs (128 dims each)</p>
+          <div class="pool-pair">
+            <div class="pool-src">pocket<small>13 residues</small><svg viewBox="0 0 92 92" aria-hidden="true"><path class="off" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM0 38h16v16h-16zM19 38h16v16h-16zM38 38h16v16h-16zM57 38h16v16h-16zM76 38h16v16h-16zM0 76h16v16h-16zM19 76h16v16h-16zM38 76h16v16h-16zM57 76h16v16h-16zM76 76h16v16h-16z"/><path class="c-pair" d="M0 19h16v16h-16zM19 19h16v16h-16zM38 19h16v16h-16zM57 19h16v16h-16zM76 19h16v16h-16zM0 57h16v16h-16zM19 57h16v16h-16zM38 57h16v16h-16zM57 57h16v16h-16zM76 57h16v16h-16z"/></svg></div>
+            <div class="pool-src">allpairs<small>434 residues</small><svg viewBox="0 0 92 92" aria-hidden="true"><path class="c-pair" d="M0 0h16v16h-16zM19 0h16v16h-16zM38 0h16v16h-16zM57 0h16v16h-16zM76 0h16v16h-16zM0 19h16v16h-16zM19 19h16v16h-16zM38 19h16v16h-16zM57 19h16v16h-16zM76 19h16v16h-16zM0 38h16v16h-16zM19 38h16v16h-16zM38 38h16v16h-16zM57 38h16v16h-16zM76 38h16v16h-16zM0 57h16v16h-16zM19 57h16v16h-16zM38 57h16v16h-16zM57 57h16v16h-16zM76 57h16v16h-16zM0 76h16v16h-16zM19 76h16v16h-16zM38 76h16v16h-16zM57 76h16v16h-16zM76 76h16v16h-16z"/></svg></div>
+          </div>
+          <div class="pool-op"><span><i class="flow-arrow"></i>mean, max</span></div>
+          <div class="pool-pair pool-vec"><div class="c-pair">z mean<b>128</b></div><div class="c-pair is-max">z max<b>128</b></div></div>
+        </div>
       </div>
-      <figcaption>Figure 6: The trunk's <code>s</code> (768 dimensions) and <code>z</code> (256) are pooled into 1,024 dimensions. No diffusion steps are needed, so it is cheap to run. Click to enlarge.</figcaption>
+      <p class="pool-sum">Together, <strong>1,024 dimensions</strong> go to TabPFN. The pocket and allpairs members differ only in which residues <code>z</code> is pooled over.</p>
+      <figcaption>Figure 6: The trunk's <code>s</code> (768 dimensions) and <code>z</code> (256) are pooled into 1,024 dimensions. No diffusion steps are needed, so it is cheap to run.</figcaption>
     </figure>
     <figure class="chart-figure" id="fig-boltz-pool">
       <div class="hbar-card" role="img" aria-label="OOF MAE by Boltz-2 trunk pooling method">
         <div class="hbar-head"><span>Pooling (dimensions)</span><span>OOF MAE (lower is better)</span></div>
-        <div class="hbar-rows">
+        <div class="hbar-rows is-dots">
           <div class="hbar-row is-hi">
             <span class="hbar-label">All 434 residues (allpairs)<small>1,024 dims · in the ensemble</small></span>
             <div class="hbar-track"><div class="hbar-fill" style="width:25.7%"></div></div>
@@ -583,7 +627,7 @@
     <figure class="chart-figure" id="fig-phase2">
       <div class="hbar-card" role="img" aria-label="AS2 MAE for each Phase 2 change">
         <div class="hbar-head"><span>Candidate</span><span>AS2 MAE (lower is better)</span></div>
-        <div class="hbar-rows has-ref">
+        <div class="hbar-rows is-dots has-ref">
           <div class="hbar-row is-teal">
             <span class="hbar-label">Phase 1 anchor<small>id60, submitted as is</small></span>
             <div class="hbar-track">
@@ -800,7 +844,6 @@
     function openCard(card) {
       lastFocus = card;
       inner.innerHTML = "";
-      inner.classList.toggle("is-light", card.classList.contains("is-light"));
       var img = card.querySelector("img");
       var svg = card.querySelector("svg");
       if (img) {

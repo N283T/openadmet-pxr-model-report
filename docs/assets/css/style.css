@@ -407,7 +407,6 @@ html[lang="ja"] .note { line-height: 1.9; }
    ============================================================ */
 .chart-figure { margin: 32px 0 36px; }
 figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top: 14px; }
-.figure-img { display: block; width: 100%; height: auto; }
 /* min-width: 0 because the scatter charts are grid items: echarts leaves a
    sized wrapper inside, and the default min-width: auto would hold the
    container open at its old width on a narrowing window. */
@@ -415,9 +414,6 @@ figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top
 .scatter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 640px) { .scatter-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* The external SVGs draw in dark ink, so they keep a light ground in both themes. */
-.diagram-card.is-light { background: #fff; padding: 18px 20px; }
-:root[data-theme="dark"] .diagram-card.is-light { background: #f8f5f0; }
 .diagram-card.is-zoomable { cursor: zoom-in; }
 
 .lightbox {
@@ -427,7 +423,6 @@ figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top
 }
 .lightbox[hidden] { display: none; }
 .lightbox-inner { width: min(94vw, 1280px); max-height: 90vh; overflow: auto; background: var(--bg); padding: 28px; }
-.lightbox-inner.is-light { background: #fff; }
 .lightbox-inner :is(img, svg) { display: block; width: 100%; max-width: none; height: auto; }
 .lightbox-close {
   position: fixed; top: 18px; right: 20px; z-index: 101; width: 44px; height: 44px; cursor: pointer;
@@ -454,6 +449,76 @@ figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top
 .mf-svg .a-blue { stroke: var(--color-blue); stroke-width: 1.4; }
 .mf-svg .a-teal { stroke: var(--cool-ink); stroke-width: 1.4; }
 
+/* Figures 5 and 6: plain HTML, so the text stays at reading size, follows the
+   theme, and stacks on a phone. */
+.flow, .pool { --prot: var(--color-blue); --lig: var(--color-teal); --pair: var(--color-coral); font-size: 1rem; line-height: 1.5; }
+html[lang] main .flow p, html[lang] main .pool p { margin: 0; line-height: 1.5; }
+.flow .fam-tabular { --fam: var(--color-teal); }
+.flow .fam-embed { --fam: var(--color-blue); }
+.flow .fam-structural { --fam: var(--color-coral); }
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) 24px 116px 24px 100px 24px 92px; gap: 10px; align-items: center; }
+.flow-arrow {
+  display: block; width: 24px; height: 16px; background: var(--muted);
+  clip-path: polygon(0 41%, 56% 41%, 56% 0, 100% 50%, 56% 100%, 56% 59%, 0 59%);
+}
+.flow-lanes { display: grid; gap: 8px; }
+.flow-lane {
+  display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.2fr); gap: 6px 12px; align-items: center;
+  padding: 14px 16px 16px; background: color-mix(in srgb, var(--fam) 30%, var(--bg));
+}
+.flow-lane .flow-name {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.25rem;
+}
+.flow-name span { font-size: 1rem; font-weight: 500; }
+.flow-model, .flow-out { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.flow-model { align-self: stretch; background: var(--band); color: #fff; }
+.flow :is(.flow-model, .flow-out) b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; }
+.flow :is(.flow-model, .flow-out) span { font-size: .85rem; }
+.flow-out b { color: var(--warm-ink); }
+.flow-weights { align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
+.flow-weights p { font-size: .9rem; line-height: 1.35; }
+.flow-bar { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.flow-bar > div { flex-basis: 0; display: flex; align-items: center; gap: 10px; }
+.flow-bar > div::before { content: ""; align-self: stretch; width: 44px; background: var(--fam); }
+.flow-bar b { font-size: 1.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.pool { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 3px; }
+.pool-part { display: flex; flex-direction: column; }
+.pool-title code { font-size: 1.35rem; font-weight: 700; line-height: 1; margin-right: .3em; }
+.pool-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.pool-title + .pool-pair { margin-top: auto; padding-top: 16px; }
+.pool-src { text-align: center; line-height: 1.35; }
+.pool-src small { display: block; font-size: .85rem; color: var(--muted); }
+.pool-src svg { display: block; margin: 8px auto 0; width: 86%; }
+.is-z .pool-src svg { width: 84px; }
+.pool-op { padding: 14px 0 12px; }
+.pool-op span { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.pool-op .flow-arrow { transform: rotate(90deg); }
+.pool-vec > div { padding: 12px 4px; text-align: center; line-height: 1.3; color: #262c40; }
+.pool-vec b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
+.pool .c-prot { fill: var(--prot); background-color: color-mix(in srgb, var(--color-blue) 62%, #fff); }
+.pool .c-lig { fill: var(--lig); background-color: var(--color-teal); }
+.pool .c-pair { fill: var(--pair); background-color: var(--color-coral); }
+.pool .c-pair.is-max { background-color: color-mix(in srgb, var(--color-coral) 60%, #fff); }
+.pool path { background: none; }
+.pool .off { fill: var(--line); }
+.pool-sum { margin: 16px 0 0; }
+
+@media (max-width: 900px) {
+  .flow { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .flow > .flow-arrow { transform: rotate(90deg); justify-self: center; margin: 4px 0; }
+  .flow-model { padding: 14px; }
+  .flow-bar { flex-direction: row; }
+  .flow-bar > div { flex-direction: column; align-items: flex-start; gap: 6px; min-width: 2.6rem; }
+  .flow-bar > div::before { width: 100%; height: 30px; }
+}
+@media (max-width: 640px) {
+  .pool { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .flow-lane { grid-template-columns: minmax(0, 1fr); padding: 12px 14px 14px; }
+  .flow-lane .flow-arrow { transform: rotate(90deg); }
+}
+
 /* HTML bar charts. One colour for the bars, coral for the ones in question. */
 .hbar-head {
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
@@ -472,6 +537,15 @@ figcaption { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top
 .hbar-fill { height: 100%; background: var(--color-blue); }
 .hbar-row.is-hi .hbar-fill { background: var(--color-coral); }
 .hbar-row.is-dashed .hbar-fill { background: transparent; border: 1.5px dashed var(--color-blue); }
+/* Where the axis does not start at zero, a bar's length would lie: use a dot. */
+.is-dots .hbar-track { border-left: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
+.is-dots .hbar-fill { position: relative; background: none !important; border: 0 !important; }
+.is-dots .hbar-fill::after {
+  content: ""; box-sizing: border-box; position: absolute; right: -9px; top: 4px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--color-blue); box-shadow: 0 0 0 3px var(--bg);
+}
+.is-dots .is-hi .hbar-fill::after { background: var(--color-coral); }
+.is-dots .is-dashed .hbar-fill::after { background: var(--bg); border: 3px solid var(--color-blue); }
 .hbar-val { text-align: right; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hbar-ref { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--ink); pointer-events: none; }
 .hbar-ref-tag { position: absolute; top: -25px; transform: translateX(-50%); font-size: .92rem; line-height: 1.3; white-space: nowrap; }
